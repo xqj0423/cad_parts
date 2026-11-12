@@ -1,0 +1,4 @@
+name,od,bore,thickness,bolt_circle,hole_count,hole_d
+flange_a,80,20,8,60,4,8
+flange_b,100,30,10,70,6,9
+flange_c,120,40,12,90,8,10

@@ -1,0 +1,84 @@
+==== 阶段1 包骨架+法兰盘 | 2026-11-11 08:19:26 ====
+$ .venv/bin/python -m pytest -q
+..........                                                               [100%]
+10 passed in 5.82s
+
+==== 阶段2 阶梯轴 | 2026-11-11 08:26:10 ====
+$ .venv/bin/python -m pytest -q
+..................                                                       [100%]
+18 passed in 7.16s
+
+==== 阶段3 轴套/衬套、垫圈 | 2026-11-11 08:29:20 ====
+$ .venv/bin/python -m pytest -q
+........................                                                 [100%]
+24 passed in 11.25s
+
+==== 阶段4 直齿圆柱齿轮 | 2026-11-11 08:39:02 ====
+$ .venv/bin/python -m pytest -q
+.................................                                        [100%]
+33 passed in 16.33s
+
+==== 阶段5 V带轮 | 2026-11-11 08:43:36 ====
+$ .venv/bin/python -m pytest -q
+.......................................                                  [100%]
+39 passed in 19.33s
+
+==== 阶段6 L形支架 | 2026-11-11 08:49:39 ====
+$ .venv/bin/python -m pytest -q
+.............................................                            [100%]
+45 passed in 21.38s
+
+==== Codex 修复阶段7 | 2026-11-11 晚上（北京时间） ====
+$ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider
+52 passed in 78.33s
+
+==== 阶段8 简化六角头螺栓和螺母 | 2026-11-12 00:03 ====
+$ .venv/bin/python -m pytest -q
+59 passed in 29.62s（新增 7：螺栓/螺母手算体积、探针点、校验、CLI×2、STEP 重导入）
+
+==== 阶段9 装配 | 2026-11-12 00:16 ====
+$ .venv/bin/python -m pytest -q
+63 passed in 41.11s（新增 4：6 对零件布尔求交不干涉、包围盒、重导入 4 实体、CLI）
+
+==== 阶段10 质量属性报告 | 2026-11-12 00:24 ====
+$ .venv/bin/python -m pytest -q
+67 passed in 45.00s（新增 4：对称件手算质量/质心、密度校验、CLI+JSON、CLI 纯打印）
+
+==== 阶段11 二维投影出图 | 2026-11-12 00:42 ====
+$ .venv/bin/python -m pytest -q
+71 passed in 47.64s（新增 4：投影方向核对、SVG/DXF 产物与图层偏移、CLI、缺输出目标报错）
+（首跑曾误报 71 passed，实际当时 1 failed（ezdxf Line 无 vertices()），已修正测试后重跑为真 71 passed）
+
+==== 阶段12 批量生成 | 2026-11-12 01:02 ====
+$ .venv/bin/python -m pytest -q
+78 passed in 55.30s（新增 6：CSV/JSON 读入、批量 CLI×2、行号报错、未知零件/参数）
+
+==== 阶段14 中文 README + examples 补全 | 2026-11-12 04:12 ====
+README.md 新建（用途/环境/14 个子命令参数与示例/局限）；examples/ 下每种零件
+的示例 STEP 均改由 README 所载命令重新生成（flange/shaft/bushing/washer/
+gear/vpulley/lbracket/bearing/bolt/nut/assembly），补齐 drawing、mass、batch 示例。
+代码未改动，测试结果同阶段15 终跑：78 passed。
+
+==== 阶段15 自查 | 2026-11-12 04:12 ====
+1. 14 个子命令各跑一遍（输出至 cad_parts/_selfcheck_out/，全部退出码 0）：
+   flange/shaft/bushing/washer/gear/vpulley/lbracket/bearing/bolt/nut/
+   assembly/mass/drawing/batch
+2. 无用代码清理：删除 cadparts/l_bracket.py 遗留未用 import（math、Box）
+3. 最终测试：
+$ .venv/bin/python -m pytest -q
+78 passed in 61.23s
+
+==== 阶段13 shaft_calc 衔接（补做，用户批准） | 2026-11-12 08:21 ====
+只读解析 /workspace/team/机械工具/shaft_calc/examples/results.md（未改 shaft_calc 任何文件）：
+按「## 实例」分节，每节取首个 d=…mm 与首个 l=/L=…mm 配成一轴段；
+实例4/5/6 → (Φ40×500)+(Φ30×400)+(Φ40×400)，实例2（只有 d）跳过。
+新增 cadparts/shaft_import.py + from-shaft-calc 子命令；测试 5 个
+（格式样例解析、真实 results.md 解析、体积手算、空解析报错、CLI）。
+$ .venv/bin/python -m pytest -q
+83 passed in 59.27s
+
+==== 阶段13 补充测试覆盖 | 2026-11-12 08:26 ====
+新增 4：平移件质心与质量换算、多实体装配 STEP 质量等于各零件之和、
+from-shaft-calc 带 --stl 导出、batch 走 JSON 生成轴承座。
+$ .venv/bin/python -m pytest -q
+87 passed in 64.02s
