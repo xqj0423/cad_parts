@@ -4,13 +4,22 @@
 导出 STEP（可选 STL）。全部尺寸为**命令行输入的示例值**，不声称符合任何国标；
 齿轮、螺栓/螺母、V 带轮、轴承座等为**简化模型**（见各节局限）。
 
+**English summary.** Parametric mechanical parts library built with `build123d` (Python 3.13), exporting STEP (and optional STL) plus 2D DXF/SVG orthographic projections and mass-property reports for flanges, stepped shafts, bushings/washers, involute spur gears, V-pulleys, L-brackets, simplified bearing housings, hex fasteners, and a multi-body assembly—verified by 87 `pytest` tests (analytic volume/bounding-box checks, STEP round-trip validation, and assembly interference checks).
+
 ## 环境
 
-- Python 3.13 + 已建好的 `.venv/`（build123d 0.13、pytest、ezdxf 已装好，离线可用）
-- 所有命令都在本项目根目录（`cad_parts/`）下执行，统一用 `.venv/bin/python`：
+- Python 3.11–3.13（在 Python 3.13 + `build123d` 0.13 环境下完成全量测试）
+- 安装依赖：
   ```bash
-  .venv/bin/python -m cadparts <子命令> ...
-  .venv/bin/python -m pytest          # 全量测试
+  python -m venv .venv
+  # Linux / macOS: source .venv/bin/activate
+  # Windows PowerShell: .venv\Scripts\Activate.ps1
+  pip install -r requirements.txt
+  ```
+- 在项目根目录（`cad_parts/`）下执行：
+  ```bash
+  python -m cadparts <子命令> ...
+  python -m pytest -q          # 全量测试
   ```
 
 ## 子命令一览
