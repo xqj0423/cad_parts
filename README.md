@@ -206,7 +206,7 @@ JSON 为对象数组，支持列表参数（如 shaft 的 `segments`）。保留
 ```
 
 覆盖：手算体积/包围盒核对、入口校验报错、探针点、STEP 重导入一致性、
-每个子命令的 CLI 冒烟、装配不干涉（布尔求交）。历史结果见 `test_log.txt`。
+每个子命令的 CLI 冒烟、装配不干涉（布尔求交）。历史结果见 [`docs/dev-notes/test_log.txt`](docs/dev-notes/test_log.txt)。
 
 ## 总体局限
 
@@ -215,3 +215,7 @@ JSON 为对象数组，支持列表参数（如 shaft 的 `segments`）。保留
 - drawing 投影不区分遮挡优先级，仅分可见/隐藏两组线，无标注；
 - from-shaft-calc 只认 results.md 这类文本格式（`## 实例` 分节 + `d=`、`l=/L=`），
   sweeps CSV 未覆盖。
+
+## 许可证
+
+本项目采用 [MIT](LICENSE) 许可证开源。
