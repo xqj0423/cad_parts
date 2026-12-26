@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0 (unreleased)
+
+- Inspect Z bores, verify versioned drawings, and explain reports on stderr.
+- Add split-wall, blind, counterbore and stepped geometry cases, serial CLI diagnostics and mixed batch coverage.
+- Preserve the unversioned plate contract. See [migration](docs/holes-v2.md) and [local results](docs/acceptance-v2.md).
+
 ## 0.1.1 · 2026-12-26
 
 - Added PyPI packaging metadata (`[project.urls]`, `classifiers`, `keywords`, PEP 639 `license-files`) and a two-job OIDC Trusted Publishing workflow (`.github/workflows/publish.yml`) with pinned GitHub Action commit SHAs.

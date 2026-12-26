@@ -1,0 +1,456 @@
+{
+  "version": "1",
+  "counts": {
+    "TN": 18,
+    "unsupported": 26,
+    "TP": 17,
+    "FN": 1
+  },
+  "rows": {
+    "A01_rect_block": {
+      "reference": "A01_rect_block",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "A02_cylinder": {
+      "reference": "A02_cylinder",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "A03_cone_frustum": {
+      "reference": "A03_cone_frustum",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-planar, non-cylindrical face"
+    },
+    "A04_sphere": {
+      "reference": "A04_sphere",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-planar, non-cylindrical face"
+    },
+    "A05_hollow_tube": {
+      "reference": "A05_hollow_tube",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "B01_single_through_hole": {
+      "reference": "B01_single_through_hole",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "B02_blind_hole": {
+      "reference": "B02_blind_hole",
+      "bad": false,
+      "result": "unsupported",
+      "details": "blind bore or axial gap"
+    },
+    "B03_stepped_hole": {
+      "reference": "B03_stepped_hole",
+      "bad": false,
+      "result": "unsupported",
+      "details": "stepped bore"
+    },
+    "B04_countersunk_hole": {
+      "reference": "B04_countersunk_hole",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-planar, non-cylindrical face"
+    },
+    "B05_asymmetric_multi_hole_plate": {
+      "reference": "B05_asymmetric_multi_hole_plate",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "C01_single_edge_fillet": {
+      "reference": "C01_single_edge_fillet",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "C02_multi_edge_fillet": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "C03_internal_fillet": {
+      "reference": "C03_internal_fillet",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-Z cylinder"
+    },
+    "C04_equal_chamfer": {
+      "reference": "C04_equal_chamfer",
+      "bad": false,
+      "result": "unsupported",
+      "details": "inclined plane"
+    },
+    "C05_asymmetric_chamfer": {
+      "reference": "C05_asymmetric_chamfer",
+      "bad": false,
+      "result": "unsupported",
+      "details": "inclined plane"
+    },
+    "D01_linear_pattern_1d": {
+      "reference": "D01_linear_pattern_1d",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "D02_linear_pattern_2d": {
+      "reference": "D02_linear_pattern_2d",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "D03_circular_pattern": {
+      "reference": "D03_circular_pattern",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "D04_asymmetric_mirror": {
+      "reference": "D04_asymmetric_mirror",
+      "bad": false,
+      "result": "unsupported",
+      "details": "blind bore or axial gap"
+    },
+    "D05_pattern_skip_instance": {
+      "reference": "D05_pattern_skip_instance",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "E01_keyed_stepped_shaft": {
+      "reference": "E01_keyed_stepped_shaft",
+      "bad": false,
+      "result": "unsupported",
+      "details": "expected two flat caps and only round through holes"
+    },
+    "E02_flange": {
+      "reference": "E02_flange",
+      "bad": false,
+      "result": "unsupported",
+      "details": "blind bore or axial gap"
+    },
+    "E03_bearing_housing": {
+      "reference": "E03_bearing_housing",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-Z reference"
+    },
+    "E04_l_bracket": {
+      "reference": "E04_l_bracket",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-Z reference"
+    },
+    "E05_ribbed_bracket": {
+      "reference": "E05_ribbed_bracket",
+      "bad": false,
+      "result": "unsupported",
+      "details": "inclined plane"
+    },
+    "F01_same_vol_hole_pos": {
+      "reference": "F01_same_vol_hole_pos",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "F02_same_bbox_internal_struct": {
+      "reference": "F02_same_bbox_internal_struct",
+      "bad": false,
+      "result": "unsupported",
+      "details": "expected two flat caps and only round through holes"
+    },
+    "F03_same_hole_count_diff_dia": {
+      "reference": "F03_same_hole_count_diff_dia",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "F04_same_outer_diff_blind_depth": {
+      "reference": "F04_same_outer_diff_blind_depth",
+      "bad": false,
+      "result": "unsupported",
+      "details": "blind bore or axial gap"
+    },
+    "F05_same_vol_area_diff_feature_pos": {
+      "reference": "F05_same_vol_area_diff_feature_pos",
+      "bad": false,
+      "result": "unsupported",
+      "details": "blind bore or axial gap"
+    },
+    "ADV01_hole_shift_0p01mm": {
+      "reference": "B01_single_through_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "extra"
+      ]
+    },
+    "ADV02_hole_shift_0p1mm": {
+      "reference": "B01_single_through_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "extra"
+      ]
+    },
+    "ADV03_hole_shift_1p0mm": {
+      "reference": "B01_single_through_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "extra"
+      ]
+    },
+    "ADV04_hole_diameter_change": {
+      "reference": "B01_single_through_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "diameter"
+      ]
+    },
+    "ADV05_missing_hole": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "missing"
+      ]
+    },
+    "ADV06_extra_hole": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "extra"
+      ]
+    },
+    "ADV07_blind_to_through": {
+      "reference": "B02_blind_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume"
+      ]
+    },
+    "ADV08_fillet_radius_wrong": {
+      "reference": "C01_single_edge_fillet",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume"
+      ]
+    },
+    "ADV09_chamfer_direction_wrong": {
+      "reference": "C05_asymmetric_chamfer",
+      "bad": true,
+      "result": "unsupported",
+      "details": "inclined plane"
+    },
+    "ADV10_pattern_spacing_wrong": {
+      "reference": "D01_linear_pattern_1d",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra"
+      ]
+    },
+    "ADV11_pattern_count_wrong": {
+      "reference": "D01_linear_pattern_1d",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "missing"
+      ]
+    },
+    "ADV12_mirror_direction_wrong": {
+      "reference": "D04_asymmetric_mirror",
+      "bad": true,
+      "result": "unsupported",
+      "details": "blind bore or axial gap"
+    },
+    "ADV13_unmerged_bodies": {
+      "reference": "E02_flange",
+      "bad": true,
+      "result": "unsupported",
+      "details": "expected one solid without extra faces"
+    },
+    "ADV14_wrong_unit_inch": {
+      "reference": "A01_rect_block",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume"
+      ]
+    },
+    "ADV15_coord_rotation_90z": {
+      "reference": "B05_asymmetric_multi_hole_plate",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra"
+      ]
+    },
+    "ADV16_equal_volume_shape_swap": {
+      "reference": "A01_rect_block",
+      "bad": true,
+      "result": "FN",
+      "details": []
+    },
+    "ADV17_circular_pattern_angle_offset": {
+      "reference": "D03_circular_pattern",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra"
+      ]
+    },
+    "ADV18_stepped_hole_inverted": {
+      "reference": "B03_stepped_hole",
+      "bad": true,
+      "result": "unsupported",
+      "details": "stepped bore"
+    },
+    "ADV19_countersink_angle_wrong": {
+      "reference": "B04_countersunk_hole",
+      "bad": true,
+      "result": "unsupported",
+      "details": "non-planar, non-cylindrical face"
+    },
+    "ADV20_pattern_wrong_skip": {
+      "reference": "D05_pattern_skip_instance",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "extra"
+      ]
+    },
+    "ADV21_keyway_depth_wrong": {
+      "reference": "E01_keyed_stepped_shaft",
+      "bad": true,
+      "result": "unsupported",
+      "details": "expected two flat caps and only round through holes"
+    },
+    "ADV22_plate_thickness_error": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume"
+      ]
+    },
+    "EQ01_block_two_extrudes_merged": {
+      "reference": "A01_rect_block",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "EQ02_cylinder_revolve_vs_extrude": {
+      "reference": "A02_cylinder",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "EQ03_holes_individual_vs_batch": {
+      "reference": "D02_linear_pattern_2d",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "EQ04_fillet_in_sketch_vs_feature": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "EQ05_step_ap242_vs_ap214": {
+      "reference": "B01_single_through_hole",
+      "bad": false,
+      "result": "TN",
+      "details": []
+    },
+    "F01_wrong_hole_pos": {
+      "reference": "F01_same_vol_hole_pos",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "missing",
+        "extra",
+        "extra"
+      ]
+    },
+    "F02_wrong_internal_struct": {
+      "reference": "F02_same_bbox_internal_struct",
+      "bad": true,
+      "result": "unsupported",
+      "details": "expected two flat caps and only round through holes"
+    },
+    "F03_wrong_hole_dia": {
+      "reference": "F03_same_hole_count_diff_dia",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "diameter"
+      ]
+    },
+    "F04_wrong_blind_depth": {
+      "reference": "F04_same_outer_diff_blind_depth",
+      "bad": true,
+      "result": "unsupported",
+      "details": "blind bore or axial gap"
+    },
+    "F05_wrong_feature_pos": {
+      "reference": "F05_same_vol_area_diff_feature_pos",
+      "bad": true,
+      "result": "unsupported",
+      "details": "blind bore or axial gap"
+    }
+  }
+}

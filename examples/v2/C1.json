@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "frame": "part-xy",
+  "units": "mm",
+  "position_tolerance_mm": 0.05,
+  "diameter_tolerance_mm": 0.05,
+  "depth_tolerance_mm": 0.05,
+  "angle_tolerance_deg": 0.1,
+  "holes": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 20,
+      "type": "counterbore",
+      "opening": "+Z",
+      "through": true,
+      "stages": [
+        {
+          "diameter": 12,
+          "depth": 4
+        },
+        {
+          "diameter": 6,
+          "depth": 16
+        }
+      ]
+    }
+  ]
+}

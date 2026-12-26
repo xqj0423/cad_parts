@@ -1,52 +1,47 @@
-"""Verify explicit design requirements on a single Z-extruded STEP plate."""
+"""STEP loading, legacy plate contract and verification commands."""
+
 import json
 import math
 import sys
+from contextlib import contextmanager
 from dataclasses import dataclass, field
-from decimal import Decimal
 from pathlib import Path
 
 from build123d import GeomType, import_step
+from nanocct.Message import Message, Message_PrinterOStream
+
+from . import spec_v2
+from .contract import FLOORS as FLOORS
+from .contract import MAX_HOLES, _delta, _keys, _number, effective_tolerances
+from .holes import Unsupported, extract
 
 # Kernel noise when joining split walls, independent of design tolerances (mm).
 EPS = 1e-6
-MAX_HOLES = 500
-FLOORS = {"position_tolerance_mm": 1e-10, "diameter_tolerance_mm": 1e-10,
-          "volume_tolerance_mm3": 1e-9}
-
-
-def effective_tolerances(spec):
-    return {k: max(spec[k], floor) for k, floor in FLOORS.items()}
-
-
-def _delta(a, b):
-    # Subtract the reported decimal values before rounding back to a float.
-    return float(Decimal(str(a)) - Decimal(str(b)))
-
-
-class Unsupported(ValueError):
-    """The part falls outside the geometry this verifier can identify."""
-
-
-def _number(value, field, positive=False):
-    if (type(value) not in (float, int) or abs(value) > 1e15
-            or not math.isfinite(value) or (positive and value <= 0)):
-        raise ValueError(f"invalid {field}")
-    return value
-
-
-def _keys(obj, required):
-    if not isinstance(obj, dict) or set(obj) != set(required):
-        raise ValueError(f"expected exactly these fields: {', '.join(required)}")
 
 
 def validate(spec):
-    _keys(spec, ("units", "frame", "volume_mm3", "volume_tolerance_mm3",
-                 "position_tolerance_mm", "diameter_tolerance_mm", "holes"))
+    if isinstance(spec, dict) and "version" in spec:
+        return spec_v2.validate(spec)
+    _keys(
+        spec,
+        (
+            "units",
+            "frame",
+            "volume_mm3",
+            "volume_tolerance_mm3",
+            "position_tolerance_mm",
+            "diameter_tolerance_mm",
+            "holes",
+        ),
+    )
     if spec["units"] != "mm" or spec["frame"] != "part-xy":
         raise ValueError("expected mm and part-xy")
-    for key in ("volume_mm3", "volume_tolerance_mm3", "position_tolerance_mm",
-                "diameter_tolerance_mm"):
+    for key in (
+        "volume_mm3",
+        "volume_tolerance_mm3",
+        "position_tolerance_mm",
+        "diameter_tolerance_mm",
+    ):
         _number(spec[key], key, positive=True)
     position = effective_tolerances(spec)["position_tolerance_mm"]
     holes = spec["holes"]
@@ -57,9 +52,10 @@ def validate(spec):
         for key in hole:
             _number(hole[key], key, positive=key == "diameter")
         for prev in holes[:i]:
-            separation = math.hypot(prev["x"]-hole["x"], prev["y"]-hole["y"])
-            if separation <= max((prev["diameter"]+hole["diameter"])/2,
-                                 2*position):
+            separation = math.hypot(prev["x"] - hole["x"], prev["y"] - hole["y"])
+            if separation <= max(
+                (prev["diameter"] + hole["diameter"]) / 2, 2 * position
+            ):
                 raise ValueError("overlapping holes or ambiguous position tolerance")
 
 
@@ -93,8 +89,11 @@ class _Wall:
     area: float = 0.0
 
     def accepts(self, xy, radius, direction):
-        return (math.dist(self.direction, direction) <= 1e-9
-                and math.dist(self.xy, xy) <= EPS and abs(self.radius - radius) <= EPS)
+        return (
+            math.dist(self.direction, direction) <= 1e-9
+            and math.dist(self.xy, xy) <= EPS
+            and abs(self.radius - radius) <= EPS
+        )
 
     def covers(self, bottom, top):
         end = bottom
@@ -112,8 +111,9 @@ def _incomplete(wall, groups):
         distance = math.dist(wall.xy, other.xy)
         if distance >= wall.radius + other.radius:
             continue
-        if not any(max(a, c) <= min(b, d) + EPS
-                   for a, b in wall.spans for c, d in other.spans):
+        if not any(
+            max(a, c) <= min(b, d) + EPS for a, b in wall.spans for c, d in other.spans
+        ):
             continue
         if distance <= EPS and abs(wall.radius - other.radius) > EPS:
             raise Unsupported("stepped bore")
@@ -134,7 +134,7 @@ def _walls(solid):
         if face.geom_type == GeomType.PLANE:
             if abs(n.Z) < 1e-9:
                 continue
-            if abs(abs(n.Z)-1) > 1e-10:
+            if abs(abs(n.Z) - 1) > 1e-10:
                 raise Unsupported("inclined plane")
             caps.append(face)
             continue
@@ -146,7 +146,7 @@ def _walls(solid):
         center = axis.position
         radius = face.radius
         point = face.center()
-        inward = (point.X-center.X)*n.X + (point.Y-center.Y)*n.Y < 0
+        inward = (point.X - center.X) * n.X + (point.Y - center.Y) * n.Y < 0
         if not inward:
             continue
         span = face.bounding_box()
@@ -172,9 +172,11 @@ def _walls(solid):
         raise Unsupported("expected two flat caps and only round through holes")
     result = []
     for wall in sorted(groups, key=lambda w: (w.xy, w.radius)):
-        if not math.isclose(wall.area, math.tau*wall.radius*height, rel_tol=1e-7, abs_tol=1e-7):
+        if not math.isclose(
+            wall.area, math.tau * wall.radius * height, rel_tol=1e-7, abs_tol=1e-7
+        ):
             raise Unsupported("partial cylindrical wall")
-        result.append(dict(x=wall.xy[0], y=wall.xy[1], diameter=2*wall.radius))
+        result.append(dict(x=wall.xy[0], y=wall.xy[1], diameter=2 * wall.radius))
     return result
 
 
@@ -190,6 +192,8 @@ def measure(model):
 
 def compare(actual, spec):
     """Match by position only. Never infer a feature identity outside tolerance."""
+    if "version" in spec:
+        return spec_v2.compare(actual, spec)
     validate(spec)
     tol = effective_tolerances(spec)
     delta = _delta(actual["volume_mm3"], spec["volume_mm3"])
@@ -213,48 +217,86 @@ def compare(actual, spec):
         distance, j = candidates[0]
         remaining.remove(j)
         diff = _delta(actual["holes"][j]["diameter"], h["diameter"])
-        matches.append(dict(expected_index=i, measured_index=j, offset_mm=distance,
-                            diameter_delta_mm=diff))
+        matches.append(
+            dict(
+                expected_index=i,
+                measured_index=j,
+                offset_mm=distance,
+                diameter_delta_mm=diff,
+            )
+        )
         if abs(diff) > tol["diameter_tolerance_mm"]:
             issues.append(dict(kind="diameter", expected_index=i, delta_mm=diff))
     for j in sorted(remaining):
         issues.append(dict(kind="extra", measured_index=j, measured=actual["holes"][j]))
-    return dict(status="fail" if issues else "pass", measured=actual,
-                effective_tolerances=tol, volume_delta_mm3=delta, matches=matches, issues=issues)
+    return dict(
+        status="fail" if issues else "pass",
+        measured=actual,
+        effective_tolerances=tol,
+        volume_delta_mm3=delta,
+        matches=matches,
+        issues=issues,
+    )
 
 
-def verify(path, spec):
-    validate(spec)
+def load_step(path):
     with Path(path).open("rb") as stream:
         if not stream.read(128).lstrip().startswith(b"ISO-10303-21;"):
             raise ValueError("expected STEP Part 21 text")
-        stream.seek(max(0, stream.seek(0, 2)-4096))
+        stream.seek(max(0, stream.seek(0, 2) - 4096))
         if not stream.read().rstrip().endswith(b"END-ISO-10303-21;"):
             raise ValueError("missing STEP end marker")
     try:
         model = import_step(str(path))
+        if model.is_empty:
+            raise ValueError("empty import")
+        return model
     except (RuntimeError, ValueError, IndexError, TypeError) as exc:
         raise ValueError("cannot read STEP model") from exc
+
+
+def verify(path, spec):
+    validate(spec)
+    model = load_step(path)
+    if "version" in spec:
+        return spec_v2.compare(extract(model), spec)
     try:
         return compare(measure(model), spec)
     except AxisMismatch as exc:
-        return dict(status="fail", reason=str(exc), issues=[dict(kind="axis_mismatch")],
-                    effective_tolerances=effective_tolerances(spec))
+        return dict(
+            status="fail",
+            reason=str(exc),
+            issues=[dict(kind="axis_mismatch")],
+            effective_tolerances=effective_tolerances(spec),
+        )
 
 
 def add_parser(sub):
-    parser = sub.add_parser("verify", help="Verify a plate against a JSON design spec")
+    parser = sub.add_parser(
+        "verify", help="Verify STEP geometry against a JSON design spec"
+    )
     parser.add_argument("step", type=Path)
     parser.add_argument("--spec", type=Path, required=True)
     parser.set_defaults(func=run)
-    batch = sub.add_parser("verify-batch", help="Check STEP/JSON pairs in one directory")
+    batch = sub.add_parser(
+        "verify-batch", help="Check STEP/JSON pairs in one directory"
+    )
     batch.add_argument("directory", type=Path)
     batch.set_defaults(func=run_batch)
+    inspect = sub.add_parser("inspect", help="Extract Z holes without a design spec")
+    inspect.add_argument("step", type=Path)
+    inspect.set_defaults(func=run, spec=None)
+    for command in (inspect, parser, batch):
+        command.add_argument(
+            "--explain", action="store_true", help="Also write a summary to stderr"
+        )
 
 
 def check_file(step, spec):
     data = None
     try:
+        if spec is None:
+            return dict(status="pass", measured=extract(load_step(step)))
         data = read_spec(spec)
         report = verify(step, data)
     except Unsupported as exc:
@@ -273,20 +315,71 @@ def check_file(step, spec):
 EXIT = {"pass": 0, "fail": 1, "error": 2, "unsupported": 3}
 
 
-def emit(report):
+def explain(report):
+    print(report["status"].upper(), report.get("reason", ""), file=sys.stderr)
+    for stem, r in report.get("results", {}).items():
+        print(stem, file=sys.stderr, end=" ")
+        explain(r)
+    for i, h in enumerate(report.get("measured", {}).get("holes", [])):
+        print(
+            f"#{i} {h.get('type', 'through')} XY=({h['x']},{h['y']}) mm",
+            h.get("opening", ""),
+            [(s["diameter"], s["depth"]) for s in h["stages"]]
+            if "stages" in h
+            else h["diameter"],
+            file=sys.stderr,
+        )
+    for issue in report.get("issues", []):
+        if "basis" not in issue:
+            print(issue, file=sys.stderr)
+            continue
+        delta = issue["deviation"]
+        print(
+            f"FAIL {issue['feature']} #{issue['measured_index']} {issue['kind']} stage={issue['stage']} "
+            f"expected={issue['expected']} actual={issue['actual']} "
+            f"delta={format(delta, '+g') if delta is not None else 'n/a'} tolerance={issue['tolerance']} "
+            f"at {issue['location']} ({issue['basis']})",
+            file=sys.stderr,
+        )
+
+
+def emit(report, verbose=False):
+    if verbose:
+        explain(report)
     json.dump(report, sys.stdout, indent=2, allow_nan=False)
     print()
     return EXIT[report["status"]]
 
 
+@contextmanager
+def kernel_output():
+    """Only for serial CLI work. OCCT can print syntax errors directly to fd 1."""
+    messenger = Message.DefaultMessenger_s()
+    printers = [
+        p for p in messenger.Printers() if isinstance(p, Message_PrinterOStream)
+    ]
+    try:
+        for printer in printers:
+            messenger.RemovePrinter(printer)
+        yield
+    finally:
+        for printer in printers:
+            messenger.AddPrinter(printer)
+
+
 def run(args):
-    return emit(check_file(args.step, args.spec))
+    with kernel_output():
+        report = check_file(args.step, args.spec)
+    return emit(report, args.explain)
 
 
 def run_batch(args):
     try:
-        paths = sorted(p for p in args.directory.iterdir()
-                       if p.suffix.lower() in (".step", ".stp", ".json"))
+        paths = sorted(
+            p
+            for p in args.directory.iterdir()
+            if p.suffix.lower() in (".step", ".stp", ".json")
+        )
     except OSError:
         return emit(dict(status="error", reason="cannot list directory"))
     pairs = {}
@@ -294,14 +387,20 @@ def run_batch(args):
         pair = pairs.setdefault(path.stem, {})
         key = "spec" if path.suffix.lower() == ".json" else "step"
         if key in pair:
-            return emit(dict(status="error", reason="duplicate pair member", stem=path.stem))
+            return emit(
+                dict(status="error", reason="duplicate pair member", stem=path.stem)
+            )
         pair[key] = path
     if not pairs:
         return emit(dict(status="error", reason="empty directory"))
     results = {}
-    for stem, pair in pairs.items():
-        results[stem] = (check_file(**pair) if len(pair) == 2 else
-                         dict(status="error", reason="incomplete pair"))
+    with kernel_output():
+        for stem, pair in pairs.items():
+            results[stem] = (
+                check_file(**pair)
+                if len(pair) == 2
+                else dict(status="error", reason="incomplete pair")
+            )
     states = {r["status"] for r in results.values()}
     status = next(s for s in ("error", "unsupported", "fail", "pass") if s in states)
-    return emit(dict(status=status, results=results))
+    return emit(dict(status=status, results=results), getattr(args, "explain", False))

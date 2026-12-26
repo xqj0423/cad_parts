@@ -10,9 +10,27 @@ The repository is **cad_parts**. The Python distribution is `cadparts-witness` (
 
 [BRep Witness Benchmark](https://github.com/xqj0423/brep-witness-bench) uses STEP Witness as a baseline for plate checks and reports which cases fall outside its scope.
 
-**Prefer `cadparts verify-batch` for multiple files.** A fresh Python process loads the CAD kernel and dependencies each time. A [local wheel benchmark](https://github.com/xqj0423/cad_parts/blob/main/docs/verification.md) measured about 6 seconds for one file under load, mostly startup. Batch mode pays that cost once. GitHub Actions runs on Linux with Python 3.12 and 3.13 and has passed remote CI.
+**Prefer `cadparts verify-batch` for multiple files.** A fresh Python process loads the CAD kernel and dependencies each time. A [local wheel benchmark](https://github.com/xqj0423/cad_parts/blob/main/docs/verification.md) measured about 6 seconds for one file under load, mostly startup. Batch mode pays that cost once. GitHub Actions runs on Linux with Python 3.12 and 3.13.
 
-## Install and run the control pair
+## 0.2 · Inspect and verify / 孔特征提取与验收
+
+Use Python 3.12 or 3.13. Install once in a virtual environment. All checks run offline. Start from a drawing or independent dimensions. The inspector reports observed geometry and does not generate acceptance criteria.
+
+```sh
+python -m pip install .
+cadparts inspect examples/v2/C1.step --explain
+cadparts verify examples/v2/C1.step --spec examples/v2/C1.json --explain
+cadparts verify-batch examples/v2
+```
+
+The v2 contract covers a single valid solid with planar openings and Z-axis through, flat-bottom blind, counterbored and stepped holes. Use mm in the imported frame. The opening normal points outwards. List diameter and incremental axial depth from entry to exit or floor. A two-stage through hole starts at the larger end. Other through holes start at +Z. Position limits apply separately to radial XY and absolute entry Z. Diameter, stage and total depth use inclusive bilateral tolerances. Direction is checked in degrees. Optional volume requires a tolerance. Ambiguity, cones and unsupported surfaces require review. JSON goes to stdout, optional summaries to stderr.
+
+以上三条命令依次提取孔、核对独立图样、批量验收，示例均应返回 0。C1 为 Ø12 深 4、余下 Ø6 长 16 的柱形沉孔。其他示例含平底盲孔、三级阶梯孔和分割通孔。`--explain` 可配合 stdout 重定向使用。无版本号清单保留原有通孔规则。下文旧版示例及容差下限只适用于无版本号清单。
+
+[算法、规格、公差与迁移](docs/holes-v2.md) · [中文验收与复现](docs/acceptance-v2.md) · [学习指南与五道练习](docs/learn-holes.md)
+
+
+## Legacy contract / Install and run the control pair
 
 Use Python 3.12 or 3.13 in a virtual environment.
 
@@ -36,7 +54,7 @@ cadparts verify-batch examples/witness
 
 For the three cadparts commands, expect exit codes 0, 1 and 0. The second command deliberately checks the wrong revision. The batch uses each file's own spec. Save reports outside the input folder. [Actual failure report](https://github.com/xqj0423/cad_parts/blob/main/docs/wrong-revision.json) · [Fixture origins](https://github.com/xqj0423/cad_parts/blob/main/examples/witness/README.md) · [Existing mechanical part generators](https://github.com/xqj0423/cad_parts/blob/main/docs/generators.md)
 
-## Your own file
+## Legacy contract / Your own file
 
 Copy [A.json](https://github.com/xqj0423/cad_parts/blob/main/examples/witness/A.json). Set the target volume, absolute tolerances and all nominal through holes in the imported part's XY frame. Use millimeters, including for diameter. Every entry is required. Use original design data or an independent measurement for expectations. Export includes no automatic alignment or best fit.
 
@@ -51,7 +69,7 @@ Indices are zero-based. Position uses Euclidean XY distance. A hole outside the 
 
 Batch mode reads one directory without recursion. Each stem needs exactly one .step or .stp and one .json. Exit priority is error, unsupported, fail, pass. JSON output goes to stdout. Process trusted files only.
 
-## Effective tolerances
+## Legacy effective tolerances
 
 Each positive tolerance uses **max(requested, floor)**. Equality passes. No extra allowance is added. The floors are 1e-10 mm for XY position and diameter and 1e-9 mm³ for volume. Deltas use the shortest decimal representations of the inputs before conversion back to floating point. XY error is the Euclidean norm. These floors describe numeric comparisons, not STEP precision.
 
@@ -61,13 +79,13 @@ Each file report with a valid spec includes the applied values, including in bat
 {"effective_tolerances": {"position_tolerance_mm": 0.01, "diameter_tolerance_mm": 0.01, "volume_tolerance_mm3": 0.001}}
 ```
 
-## Coverage
+## Legacy coverage
 
 - One valid solid, two flat caps normal to Z, vertical sides, full circular Z-through bores (500 is a spec limit, not a tested capacity). Both axial and circumferential splits are supported. Walls are grouped by normalized axis direction (1e-9), center at the bottom plane and radius (1e-6 mm). Merged axial intervals must span both caps without gaps larger than 1e-6 mm. Full lateral area and cap openings are checked separately. These kernel allowances do not increase design tolerances.
 - Blind, stepped, sloped, partial and ambiguous bores are outside scope. Some models outside the contract may import incompletely. This is a check of the imported shape, not a complete STEP validator.
 - A pass says nothing about unlisted dimensions, outline equivalence, material, manufacturability or compliance. Keep the CAD review and manufacturing sign-off.
 
-## 中文快速开始
+## v0.1 中文快速开始
 
 有效容差取用户设定值与数值下限的较大者，等于容差时通过。孔位和直径下限为 1e-10 mm，体积下限为 1e-9 mm³。清单有效时，每件 JSON 报告的 effective_tolerances 给出实际值。轴向相接和周向分割的圆柱面可合并，薄隔板、阶梯孔返回 unsupported，相交但轴线错位的对钻孔返回 fail。
 
