@@ -1,9 +1,10 @@
 """Strict drawing contract and one-to-one association, independent of STEP import."""
 
 import math
+from decimal import Decimal
 
 from .contract import MAX_HOLES, _delta, _keys, _number, effective_tolerances
-from .holes import Unsupported
+from .holes import JOIN, Unsupported
 
 TOLS = (
     "position_tolerance_mm",
@@ -70,27 +71,36 @@ def associate(expected, actual, tol):
         for i, e in enumerate(expected)
         for j, a in enumerate(actual)
     }
-    graph = {}
-    for i, e in enumerate(expected):
-        choices = {j for j in range(len(actual)) if distances[i, j] <= tol}
-        # Distinguish opposed bores on a shared axis. Keep isolated reversals for diagnosis.
-        if len(choices) > 1:
-            same = {j for j in choices if actual[j]["opening"] == e["opening"]}
-            if same:
-                choices = same
-        if choices:
-            graph[i] = choices
+    # Reserve all unambiguous same-side identities before considering reversals.
+    # In a graph with no isolated vertices a unique maximum matching must
+    # saturate both sides (an unmatched vertex can swap along any incident edge).
+    # A unique perfect matching always has a degree-one left vertex.
     pairs = {}
-    while graph:
-        forced = next((i for i, c in graph.items() if len(c) == 1), None)
-        if forced is None or any(not c for c in graph.values()):
-            raise Unsupported(
-                f"ambiguous one-to-one position zones at expected indices {sorted(graph)}"
-            )
-        j = graph.pop(forced).pop()
-        pairs[forced] = j
-        for choices in graph.values():
-            choices.discard(j)
+    available = set(range(len(actual)))
+    for same_side in (True, False):
+        graph = {}
+        for i, e in enumerate(expected):
+            if i in pairs:
+                continue
+            choices = {
+                j
+                for j in available
+                if distances[i, j] <= tol
+                and (actual[j]["opening"] == e["opening"]) == same_side
+            }
+            if choices:
+                graph[i] = choices
+        while graph:
+            forced = next((i for i, c in graph.items() if len(c) == 1), None)
+            if forced is None or any(not c for c in graph.values()):
+                raise Unsupported(
+                    f"ambiguous one-to-one position zones at expected indices {sorted(graph)}"
+                )
+            j = graph.pop(forced).pop()
+            pairs[forced] = j
+            available.remove(j)
+            for choices in graph.values():
+                choices.discard(j)
     return pairs, distances
 
 
@@ -104,10 +114,22 @@ def compare(actual, spec):
     matches = []
 
     def check(kind, e, a, limit=None, diff=None, i=None, j=None, stage=None):
-        if limit is not None and diff is None:
-            diff = _delta(a, e)
-        if abs(diff) > limit if limit is not None else a != e:
+        if limit is not None:
+            if diff is None:
+                diff = Decimal(str(a)) - Decimal(str(e))
+            failed = abs(diff) > Decimal(str(limit))
+        else:
+            failed = a != e
+        if failed:
             h = got[j] if j is not None else expected[i] if i is not None else None
+            location = [h[k] for k in "xyz"] if h else None
+            if stage is not None:
+                wall = h["stages"][stage]
+                location = [
+                    wall["x"],
+                    wall["y"],
+                    wall["z_max" if h["opening"] == "+Z" else "z_min"],
+                ]
             issues.append(
                 dict(
                     kind=kind,
@@ -115,10 +137,10 @@ def compare(actual, spec):
                     measured_index=j,
                     stage=stage,
                     feature=h["type"] if h else "solid",
-                    location=[h[k] for k in "xyz"] if h else None,
-                    expected=e,
+                    location=location,
+                    expected=float(e) if isinstance(e, Decimal) else e,
                     actual=a,
-                    deviation=diff,
+                    deviation=float(diff) if isinstance(diff, Decimal) else diff,
                     tolerance=limit,
                     basis="absolute deviation exceeds inclusive limit"
                     if limit is not None
@@ -169,7 +191,7 @@ def compare(actual, spec):
         check("opening_z", e["z"], a["z"], tol[TOLS[0]], i=i, j=j)
         check(
             "depth",
-            math.fsum(s["depth"] for s in e["stages"]),
+            sum(Decimal(str(s["depth"])) for s in e["stages"]),
             a["depth"],
             tol[TOLS[2]],
             i=i,
@@ -177,12 +199,29 @@ def compare(actual, spec):
         )
         check("stage_count", len(e["stages"]), len(a["stages"]), 0, i=i, j=j)
         for n, (s, r) in enumerate(zip(e["stages"], a["stages"])):
+            if n:
+                offset = math.hypot(_delta(r["x"], e["x"]), _delta(r["y"], e["y"]))
+                check(
+                    "stage_position",
+                    [e["x"], e["y"]],
+                    [r["x"], r["y"]],
+                    tol[TOLS[0]],
+                    offset,
+                    i,
+                    j,
+                    n,
+                )
             for k, t in zip(("diameter", "depth"), TOLS[1:3]):
                 check("stage_" + k, s[k], r[k], tol[t], i=i, j=j, stage=n)
     return dict(
         status="fail" if issues else "pass",
         measured=actual,
         effective_tolerances=tol,
+        warnings=[
+            "position tolerance below topology join threshold; verify source precision"
+        ]
+        if tol[TOLS[0]] < JOIN
+        else [],
         matches=matches,
         issues=issues,
     )

@@ -7,8 +7,10 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from build123d import GeomType, import_step
+from build123d import Compound, GeomType
+from nanocct.IFSelect import IFSelect_ItemsByEntity, IFSelect_RetDone
 from nanocct.Message import Message, Message_PrinterOStream
+from nanocct.STEPControl import STEPControl_Reader
 
 from . import spec_v2
 from .contract import FLOORS as FLOORS
@@ -247,11 +249,32 @@ def load_step(path):
         if not stream.read().rstrip().endswith(b"END-ISO-10303-21;"):
             raise ValueError("missing STEP end marker")
     try:
-        model = import_step(str(path))
-        if model.is_empty:
-            raise ValueError("empty import")
-        return model
-    except (RuntimeError, ValueError, IndexError, TypeError) as exc:
+        reader = STEPControl_Reader()
+        if reader.ReadFile(str(path)) != IFSelect_RetDone:
+            raise ValueError("cannot read STEP model")
+        # RetDone also covers recovered files. Request failures only, without
+        # forwarding potentially private entity strings or paths to the CLI.
+        failures = (
+            reader.PrintCheckLoad__str(True, IFSelect_ItemsByEntity).strip().lower()
+        )
+        if failures:
+            if "reference" in failures:
+                raise ValueError("STEP load failed: invalid reference")
+            if "syntax" in failures or "parsing" in failures:
+                raise ValueError("STEP load failed: syntax error")
+            raise ValueError("STEP load reported entity errors")
+        roots = reader.NbRootsForTransfer()
+        if not roots:
+            raise ValueError("no STEP roots to transfer")
+        count = reader.TransferRoots()
+        if reader.PrintCheckTransfer__str(True, IFSelect_ItemsByEntity).strip():
+            raise ValueError("STEP transfer reported errors")
+        if not count or not reader.NbShapes():
+            raise ValueError("empty STEP transfer")
+        if count != roots:
+            raise Unsupported("incomplete STEP root transfer")
+        return Compound.cast(reader.OneShape())
+    except (RuntimeError, IndexError, TypeError) as exc:
         raise ValueError("cannot read STEP model") from exc
 
 
@@ -317,6 +340,8 @@ EXIT = {"pass": 0, "fail": 1, "error": 2, "unsupported": 3}
 
 def explain(report):
     print(report["status"].upper(), report.get("reason", ""), file=sys.stderr)
+    for warning in report.get("warnings", []):
+        print("WARNING", warning, file=sys.stderr)
     for stem, r in report.get("results", {}).items():
         print(stem, file=sys.stderr, end=" ")
         explain(r)

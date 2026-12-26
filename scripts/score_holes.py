@@ -62,7 +62,41 @@ def translate(d, version):
     return dict(**common, holes=holes)
 
 
+def classify(path, spec, bad):
+    try:
+        report = verify(path, spec)
+    except Unsupported as exc:
+        return "unsupported", str(exc)
+    except (ValueError, RuntimeError) as exc:
+        return "error", str(exc)
+    if report["status"] == "fail":
+        label = "TP" if bad else "FP"
+    else:
+        label = "FN" if bad else "TN"
+    return label, [i["kind"] for i in report["issues"]]
+
+
+def breakdown(rows):
+    modes = Counter()
+    for row in rows.values():
+        if row["result"] != "TP":
+            continue
+        volume = "volume" in row["details"]
+        holes = row["no_volume"] == "TP"
+        if not (volume or holes):
+            raise ValueError("inconsistent failure attribution")
+        modes[
+            "both" if volume and holes else "volume_only" if volume else "holes_only"
+        ] += 1
+    return dict(
+        no_volume_counts=dict(Counter(r["no_volume"] for r in rows.values())),
+        detected_by=dict(modes),
+    )
+
+
 def score(root, version):
+    if version not in ("1", "2"):
+        raise ValueError("expected 1 or 2")
     manifest = json.loads((root / "benchmarks/dataset_manifest.json").read_bytes())
     refs = {}
     rows = {}
@@ -75,30 +109,47 @@ def score(root, version):
                 path.with_name("specification.json"), entry["spec_sha256"]
             )
         else:
-            ref = checked(path.with_name("case_meta.json"), entry["meta_sha256"])[
-                "reference_part_id"
-            ]
+            meta = checked(path.with_name("case_meta.json"), entry["meta_sha256"])
+            if (
+                meta["expected_is_error"] != entry["expected_is_error"]
+                or meta["candidate_step"] != path.name
+            ):
+                raise ValueError("inconsistent manifest and case metadata")
+            ref = meta["reference_part_id"]
         bad = entry.get("expected_is_error", False)
         try:
             spec = translate(refs[ref], version)
-            report = verify(path, spec)
-            status = report["status"]
-            reason = [i["kind"] for i in report["issues"]]
         except Unsupported as exc:
-            status, reason = "unsupported", str(exc)
-        except (ValueError, RuntimeError) as exc:
-            status, reason = "error", str(exc)
-        label = (
-            ("TP" if bad else "FP")
-            if status == "fail"
-            else ("FN" if bad else "TN")
-            if status == "pass"
-            else status
+            label, reason = "unsupported", str(exc)
+            no_volume = "unsupported"
+            dispatched = False
+        else:
+            dispatched = True
+            label, reason = classify(path, spec, bad)
+            if version == "2":
+                without = {
+                    k: v
+                    for k, v in spec.items()
+                    if k not in ("volume_mm3", "volume_tolerance_mm3")
+                }
+                no_volume, _ = classify(path, without, bad)
+        row = dict(
+            reference=ref, bad=bad, result=label, details=reason, dispatched=dispatched
         )
-        rows[path.stem] = dict(reference=ref, bad=bad, result=label, details=reason)
+        if version == "2":
+            row["no_volume"] = no_volume
+        rows[path.stem] = row
     c = Counter(r["result"] for r in rows.values())
     assert len(rows) == 62 and sum(r["bad"] for r in rows.values()) == 27
-    return dict(version=version, counts=dict(c), rows=rows)
+    result = dict(
+        version=version,
+        counts=dict(c),
+        rows=rows,
+        dispatched=sum(row["dispatched"] for row in rows.values()),
+    )
+    if version == "2":
+        result.update(breakdown(rows))
+    return result
 
 
 if __name__ == "__main__":
