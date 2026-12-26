@@ -66,14 +66,18 @@ def classify(path, spec, bad):
     try:
         report = verify(path, spec)
     except Unsupported as exc:
-        return "unsupported", str(exc)
+        return (
+            "unsupported",
+            str(exc),
+            "unsupported" if "outline" in spec else "not_verified",
+        )
     except (ValueError, RuntimeError) as exc:
-        return "error", str(exc)
+        return "error", str(exc), "not_verified"
     if report["status"] == "fail":
         label = "TP" if bad else "FP"
     else:
         label = "FN" if bad else "TN"
-    return label, [i["kind"] for i in report["issues"]]
+    return label, [i["kind"] for i in report["issues"]], report["outline_status"]
 
 
 def breakdown(rows):
@@ -94,7 +98,7 @@ def breakdown(rows):
     )
 
 
-def score(root, version):
+def score(root, version, *, profile_reference=None):
     if version not in ("1", "2"):
         raise ValueError("expected 1 or 2")
     manifest = json.loads((root / "benchmarks/dataset_manifest.json").read_bytes())
@@ -117,27 +121,33 @@ def score(root, version):
                 raise ValueError("inconsistent manifest and case metadata")
             ref = meta["reference_part_id"]
         bad = entry.get("expected_is_error", False)
+        extra = profile_reference(refs[ref]) if profile_reference else None
         try:
             spec = translate(refs[ref], version)
         except Unsupported as exc:
             label, reason = "unsupported", str(exc)
             no_volume = "unsupported"
             dispatched = False
+            outline_status = "not_verified"
         else:
             dispatched = True
-            label, reason = classify(path, spec, bad)
+            if extra:
+                spec.update(extra)
+            label, reason, outline_status = classify(path, spec, bad)
             if version == "2":
                 without = {
                     k: v
                     for k, v in spec.items()
                     if k not in ("volume_mm3", "volume_tolerance_mm3")
                 }
-                no_volume, _ = classify(path, without, bad)
+                no_volume, _, _ = classify(path, without, bad)
         row = dict(
             reference=ref, bad=bad, result=label, details=reason, dispatched=dispatched
         )
         if version == "2":
             row["no_volume"] = no_volume
+        if profile_reference:
+            row["outline_status"] = outline_status
         rows[path.stem] = row
     c = Counter(r["result"] for r in rows.values())
     assert len(rows) == 62 and sum(r["bad"] for r in rows.values()) == 27
@@ -148,7 +158,12 @@ def score(root, version):
         dispatched=sum(row["dispatched"] for row in rows.values()),
     )
     if version == "2":
-        result.update(breakdown(rows))
+        if profile_reference:
+            result["no_volume_counts"] = dict(
+                Counter(r["no_volume"] for r in rows.values())
+            )
+        else:
+            result.update(breakdown(rows))
     return result
 
 

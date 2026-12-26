@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- Add optional v2 XY polygon and circle checks at both exterior caps, separate outline status and tolerance, equal-volume controls and a paired benchmark report.
+
 ## 0.2.0 · 2026-12-26
 
 - Inspect Z-axis bores (`cadparts inspect`), verify versioned drawings (`schema_version = 2`), and explain reports on stderr (`--explain`).

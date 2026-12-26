@@ -1,0 +1,722 @@
+{
+  "changes": {
+    "ADV14_wrong_unit_inch": {
+      "no_volume": [
+        "FN",
+        "TP"
+      ]
+    },
+    "ADV16_equal_volume_shape_swap": {
+      "result": [
+        "FN",
+        "TP"
+      ],
+      "no_volume": [
+        "FN",
+        "TP"
+      ]
+    }
+  },
+  "regressions": [],
+  "detected_by": {
+    "holes": 8,
+    "holes+volume": 8,
+    "volume": 1,
+    "outline+volume": 1,
+    "holes+outline": 1,
+    "outline": 1
+  },
+  "before": {
+    "TN": 22,
+    "unsupported": 20,
+    "TP": 19,
+    "FN": 1
+  },
+  "before_no_volume": {
+    "TN": 22,
+    "unsupported": 20,
+    "TP": 17,
+    "FN": 3
+  },
+  "after": {
+    "TN": 22,
+    "unsupported": 20,
+    "TP": 20
+  },
+  "after_no_volume": {
+    "TN": 22,
+    "unsupported": 20,
+    "TP": 19,
+    "FN": 1
+  },
+  "outline_status": {
+    "pass": 31,
+    "not_verified": 28,
+    "fail": 3
+  },
+  "dispatched": 60,
+  "rows": {
+    "A01_rect_block": {
+      "reference": "A01_rect_block",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "A02_cylinder": {
+      "reference": "A02_cylinder",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "A03_cone_frustum": {
+      "reference": "A03_cone_frustum",
+      "bad": false,
+      "result": "unsupported",
+      "details": "unsupported surface 0: CONE",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "A04_sphere": {
+      "reference": "A04_sphere",
+      "bad": false,
+      "result": "unsupported",
+      "details": "unsupported surface 0: SPHERE",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "A05_hollow_tube": {
+      "reference": "A05_hollow_tube",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "B01_single_through_hole": {
+      "reference": "B01_single_through_hole",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "B02_blind_hole": {
+      "reference": "B02_blind_hole",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "B03_stepped_hole": {
+      "reference": "B03_stepped_hole",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "B04_countersunk_hole": {
+      "reference": "B04_countersunk_hole",
+      "bad": false,
+      "result": "unsupported",
+      "details": "unsupported surface 0: CONE",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "B05_asymmetric_multi_hole_plate": {
+      "reference": "B05_asymmetric_multi_hole_plate",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "C01_single_edge_fillet": {
+      "reference": "C01_single_edge_fillet",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "not_verified"
+    },
+    "C02_multi_edge_fillet": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "not_verified"
+    },
+    "C03_internal_fillet": {
+      "reference": "C03_internal_fillet",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-Z cylinder 8",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "C04_equal_chamfer": {
+      "reference": "C04_equal_chamfer",
+      "bad": false,
+      "result": "unsupported",
+      "details": "inclined plane 6",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "C05_asymmetric_chamfer": {
+      "reference": "C05_asymmetric_chamfer",
+      "bad": false,
+      "result": "unsupported",
+      "details": "inclined plane 6",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "D01_linear_pattern_1d": {
+      "reference": "D01_linear_pattern_1d",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "D02_linear_pattern_2d": {
+      "reference": "D02_linear_pattern_2d",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "D03_circular_pattern": {
+      "reference": "D03_circular_pattern",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "D04_asymmetric_mirror": {
+      "reference": "D04_asymmetric_mirror",
+      "bad": false,
+      "result": "unsupported",
+      "details": "unclassified opening on plane 4",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "D05_pattern_skip_instance": {
+      "reference": "D05_pattern_skip_instance",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "E01_keyed_stepped_shaft": {
+      "reference": "E01_keyed_stepped_shaft",
+      "bad": false,
+      "result": "unsupported",
+      "details": "wall 2: uncertain material at (-7.347874671650124e-16, 11.99999, 15.0)",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "E02_flange": {
+      "reference": "E02_flange",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "not_verified"
+    },
+    "E03_bearing_housing": {
+      "reference": "E03_bearing_housing",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-Z reference",
+      "dispatched": false,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "E04_l_bracket": {
+      "reference": "E04_l_bracket",
+      "bad": false,
+      "result": "unsupported",
+      "details": "non-Z reference",
+      "dispatched": false,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "E05_ribbed_bracket": {
+      "reference": "E05_ribbed_bracket",
+      "bad": false,
+      "result": "unsupported",
+      "details": "inclined plane 10",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "F01_same_vol_hole_pos": {
+      "reference": "F01_same_vol_hole_pos",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "F02_same_bbox_internal_struct": {
+      "reference": "F02_same_bbox_internal_struct",
+      "bad": false,
+      "result": "unsupported",
+      "details": "unclassified opening on plane 5",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "F03_same_hole_count_diff_dia": {
+      "reference": "F03_same_hole_count_diff_dia",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "F04_same_outer_diff_blind_depth": {
+      "reference": "F04_same_outer_diff_blind_depth",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "F05_same_vol_area_diff_feature_pos": {
+      "reference": "F05_same_vol_area_diff_feature_pos",
+      "bad": false,
+      "result": "unsupported",
+      "details": "unclassified opening on plane 1",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "ADV01_hole_shift_0p01mm": {
+      "reference": "B01_single_through_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV02_hole_shift_0p1mm": {
+      "reference": "B01_single_through_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV03_hole_shift_1p0mm": {
+      "reference": "B01_single_through_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV04_hole_diameter_change": {
+      "reference": "B01_single_through_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "stage_diameter"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV05_missing_hole": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "missing"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "not_verified"
+    },
+    "ADV06_extra_hole": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "extra"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "not_verified"
+    },
+    "ADV07_blind_to_through": {
+      "reference": "B02_blind_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "type",
+        "through",
+        "depth",
+        "stage_depth"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV08_fillet_radius_wrong": {
+      "reference": "C01_single_edge_fillet",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume"
+      ],
+      "dispatched": true,
+      "no_volume": "FN",
+      "outline_status": "not_verified"
+    },
+    "ADV09_chamfer_direction_wrong": {
+      "reference": "C05_asymmetric_chamfer",
+      "bad": true,
+      "result": "unsupported",
+      "details": "inclined plane 6",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "ADV10_pattern_spacing_wrong": {
+      "reference": "D01_linear_pattern_1d",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV11_pattern_count_wrong": {
+      "reference": "D01_linear_pattern_1d",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "missing"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV12_mirror_direction_wrong": {
+      "reference": "D04_asymmetric_mirror",
+      "bad": true,
+      "result": "unsupported",
+      "details": "unclassified opening on plane 4",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "ADV13_unmerged_bodies": {
+      "reference": "E02_flange",
+      "bad": true,
+      "result": "unsupported",
+      "details": "expected one solid without extra faces",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "ADV14_wrong_unit_inch": {
+      "reference": "A01_rect_block",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "outline_position"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "fail"
+    },
+    "ADV15_coord_rotation_90z": {
+      "reference": "B05_asymmetric_multi_hole_plate",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "outline_position"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "fail"
+    },
+    "ADV16_equal_volume_shape_swap": {
+      "reference": "A01_rect_block",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "outline_type"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "fail"
+    },
+    "ADV17_circular_pattern_angle_offset": {
+      "reference": "D03_circular_pattern",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV18_stepped_hole_inverted": {
+      "reference": "B03_stepped_hole",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "opening_deg",
+        "opening_z"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV19_countersink_angle_wrong": {
+      "reference": "B04_countersunk_hole",
+      "bad": true,
+      "result": "unsupported",
+      "details": "unsupported surface 0: CONE",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "ADV20_pattern_wrong_skip": {
+      "reference": "D05_pattern_skip_instance",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "ADV21_keyway_depth_wrong": {
+      "reference": "E01_keyed_stepped_shaft",
+      "bad": true,
+      "result": "unsupported",
+      "details": "wall 2: uncertain material at (-7.347874671650124e-16, 11.99999, 15.0)",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "ADV22_plate_thickness_error": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "opening_z",
+        "depth",
+        "stage_depth",
+        "opening_z",
+        "depth",
+        "stage_depth",
+        "opening_z",
+        "depth",
+        "stage_depth",
+        "opening_z",
+        "depth",
+        "stage_depth"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "not_verified"
+    },
+    "EQ01_block_two_extrudes_merged": {
+      "reference": "A01_rect_block",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "EQ02_cylinder_revolve_vs_extrude": {
+      "reference": "A02_cylinder",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "EQ03_holes_individual_vs_batch": {
+      "reference": "D02_linear_pattern_2d",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "EQ04_fillet_in_sketch_vs_feature": {
+      "reference": "C02_multi_edge_fillet",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "not_verified"
+    },
+    "EQ05_step_ap242_vs_ap214": {
+      "reference": "B01_single_through_hole",
+      "bad": false,
+      "result": "TN",
+      "details": [],
+      "dispatched": true,
+      "no_volume": "TN",
+      "outline_status": "pass"
+    },
+    "F01_wrong_hole_pos": {
+      "reference": "F01_same_vol_hole_pos",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "missing",
+        "missing",
+        "extra",
+        "extra"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "F02_wrong_internal_struct": {
+      "reference": "F02_same_bbox_internal_struct",
+      "bad": true,
+      "result": "unsupported",
+      "details": "unclassified opening on plane 8",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    },
+    "F03_wrong_hole_dia": {
+      "reference": "F03_same_hole_count_diff_dia",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "stage_diameter"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "F04_wrong_blind_depth": {
+      "reference": "F04_same_outer_diff_blind_depth",
+      "bad": true,
+      "result": "TP",
+      "details": [
+        "volume",
+        "depth",
+        "stage_depth"
+      ],
+      "dispatched": true,
+      "no_volume": "TP",
+      "outline_status": "pass"
+    },
+    "F05_wrong_feature_pos": {
+      "reference": "F05_same_vol_area_diff_feature_pos",
+      "bad": true,
+      "result": "unsupported",
+      "details": "unclassified opening on plane 1",
+      "dispatched": true,
+      "no_volume": "unsupported",
+      "outline_status": "not_verified"
+    }
+  }
+}

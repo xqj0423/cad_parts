@@ -1,0 +1,79 @@
+{
+  "version": 2,
+  "units": "mm",
+  "frame": "part-xy",
+  "position_tolerance_mm": 0.01,
+  "diameter_tolerance_mm": 0.01,
+  "depth_tolerance_mm": 0.01,
+  "angle_tolerance_deg": 0.1,
+  "volume_mm3": 23034.513322353836,
+  "volume_tolerance_mm3": 0.001,
+  "holes": [
+    {
+      "type": "through",
+      "x": -18,
+      "y": -5,
+      "z": 10,
+      "opening": "+Z",
+      "through": true,
+      "stages": [
+        {
+          "diameter": 6,
+          "depth": 10
+        }
+      ]
+    },
+    {
+      "type": "through",
+      "x": 18,
+      "y": -5,
+      "z": 10,
+      "opening": "+Z",
+      "through": true,
+      "stages": [
+        {
+          "diameter": 6,
+          "depth": 10
+        }
+      ]
+    }
+  ],
+  "outline_tolerance_mm": 0.05,
+  "outline": {
+    "type": "polygon",
+    "vertices": [
+      [
+        -30,
+        -20
+      ],
+      [
+        30,
+        -20
+      ],
+      [
+        30,
+        20
+      ],
+      [
+        -8,
+        20
+      ],
+      [
+        -8,
+        15
+      ],
+      [
+        -16,
+        15
+      ],
+      [
+        -16,
+        20
+      ],
+      [
+        -30,
+        20
+      ]
+    ]
+  }
+}

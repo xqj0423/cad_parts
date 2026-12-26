@@ -25,5 +25,7 @@ jobs:
         run: cadparts verify-batch examples/witness
       - name: Check v2 hole contracts
         run: cadparts verify-batch examples/v2
+      - name: Verify independent XY outline
+        run: cadparts verify-batch examples/outline
       - name: Run pytest
         run: python -m pytest -q

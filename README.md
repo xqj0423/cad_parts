@@ -12,6 +12,16 @@ The repository is **cad_parts**. The Python distribution is `cadparts-witness` (
 
 **Prefer `cadparts verify-batch` for multiple files.** A fresh Python process loads the CAD kernel and dependencies each time. A [local wheel benchmark](https://github.com/xqj0423/cad_parts/blob/main/docs/verification.md) measured about 6 seconds for one file under load, mostly startup. Batch mode pays that cost once. GitHub Actions runs on Linux with Python 3.12 and 3.13.
 
+## XY outline check / 外轮廓校验（源码版，未发布）
+
+After installing this checkout with `python -m pip install .`, try the notched plate below. Supply a drawing polygon or circle and an independent tolerance in mm. A pass applies only to specified checks. Without a reference, `outline_status` is `not_verified`.
+
+```sh
+cadparts verify examples/outline/nominal.step --spec examples/outline/nominal.json --explain
+```
+
+孔系、包围盒和体积完全相同，缺口也可能开错边。用 [独立图样](https://github.com/xqj0423/cad_parts/blob/main/examples/outline/nominal.json) 指定两端的 XY 多边形或整圆。未给图样时，外轮廓标为未验证。详见 [判据、10 件对照与 62 件逐例复验](https://github.com/xqj0423/cad_parts/blob/main/docs/outline.md)。端面通过不证明整件三维一致。
+
 ## 0.2 · Inspect and verify / 孔特征提取与验收
 
 Use Python 3.12 or 3.13. Install once in a virtual environment. All checks run offline. Start from a drawing or independent dimensions. The inspector reports observed geometry and does not generate acceptance criteria.
