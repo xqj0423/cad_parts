@@ -363,6 +363,7 @@ def explain(report):
         print(
             f"#{i} {h.get('type', 'through')} XY=({h['x']},{h['y']}) mm",
             h.get("opening", ""),
+            *([f"{h['angle_deg']:g} deg"] if "angle_deg" in h else []),
             [(s["diameter"], s["depth"]) for s in h["stages"]]
             if "stages" in h
             else h["diameter"],

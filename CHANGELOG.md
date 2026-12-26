@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Inspect and verify split Z countersinks with through or flat-bottom pilots in v2. Check the included angle, mouth and pilot diameters, centers and axial depths. Reject ambiguous cone junctions.
+- Compare v2 stage offsets at the inclusive decimal tolerance boundary consistently with hole matching.
+
 - Add optional v2 XY polygon and circle checks at both exterior caps, separate outline status and tolerance, equal-volume controls and a paired benchmark report.
 
 ## 0.2.0 · 2026-12-26
