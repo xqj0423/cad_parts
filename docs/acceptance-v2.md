@@ -1,4 +1,6 @@
-# STEP Witness 0.2 本地验收报告
+# STEP Witness 0.2 初版验收记录
+
+此页记录 3059c31 的历史数据与代码行号。审查发现的错误放行和后续修复见[重新验收](recheck-v2.md)。
 
 2026-12-26 · Windows 11 build 26100，CPython 3.12.16，build123d 0.15.0，nanocct 8.0.2.2，pytest 9.2.0。build123d 当前直接依赖 nanocct，产品环境没有安装 OCP 模块。离线使用本地 uv 缓存创建独立环境。未操作 SOLIDWORKS 会话、未上传或发布。未运行远端 CI、Linux 或 Python 3.13。默认分支均为 main，开发前用 ls-remote 核对 HEAD。
 

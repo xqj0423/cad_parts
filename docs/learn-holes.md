@@ -10,9 +10,13 @@
 | 1 | 用基准面、轴向剖面和分段标注表达设计 | Box、Cylinder 和布尔差构造实物，独立写图样。后一次切除可能吞掉前一级 | scripts/hole_cases.py 的 cases |
 | 2 | 识别凸台、台肩与隔壁 | Face.normal_at、共享 Edge、BRepClass3d_SolidClassifier 相互复核。圆角改变面类型，中心探针也可能落在材料边界 | holes.py 的 collect → endpoints → extract |
 | 3 | 一张图纸上的孔只允许验收一次 | 对已测坐标建立候选关系，不再调用内核。容差区交叠时可能无唯一解 | spec_v2.py 的 associate 和 compare |
-| 4 | 复核错件和等价件 | export_step 后重新 import_step，检查实际拆面。相同内核可能共享误差 | tests/test_holes_v2.py，scripts/score_holes.py |
+| 4 | 复核错件和等价件 | export_step 后用 STEPControl_Reader 回读，检查实际拆面。相同内核可能共享误差 | tests/test_holes_v2.py，scripts/score_holes.py |
 | 5 | 传递公差、方向和证据 | 把数值和面序号写入 JSON，重新导出后序号可能变化 | examples/v2/C1.json，holes-v2.md |
 | 6 | 工程交付能否稳定接入其他程序 | 子进程检查退出码和 JSON。Message.DefaultMessenger_s 管理本进程诊断流，避免并发更改 | verify.py 的 kernel_output，test_process |
+
+## 一道容易漏掉的方孔
+
+画一个外方框和一个内方框，再用中线把两个框一起切成左右半块。每个半块都只有一条凹进去的外轮廓，单独统计内环会得到零。打开 `holes.py` 的 `planar_regions`，观察哪些边被两个平面共享，哪些边只出现一次。消掉拼缝后，应重新得到一条外圈和一条内圈。用 `tests/test_review_regressions.py` 的 window、notch 和 split_bore 三例对照。方孔需要拒判，外缘缺口仍属于外轮廓，分割的圆孔应恢复为一个孔。
 
 ## B-Rep 的层次
 

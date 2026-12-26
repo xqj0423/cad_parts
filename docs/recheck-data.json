@@ -1,0 +1,295 @@
+{
+  "code": "a1c61646178eefad00a400b88bedaf1d9215b0f9",
+  "milliseconds": {
+    "python": {
+      "runs": [
+        49.505,
+        46.89,
+        55.16,
+        58.209,
+        49.01
+      ],
+      "median": 49.505,
+      "low": 46.89,
+      "high": 58.209
+    },
+    "cli_one": {
+      "runs": [
+        2949.247,
+        2928.134,
+        3087.924,
+        3222.08,
+        3217.075
+      ],
+      "median": 3087.924,
+      "low": 2928.134,
+      "high": 3222.08
+    },
+    "cli_batch": {
+      "runs": [
+        3000.002,
+        2979.058,
+        3133.928,
+        3149.9,
+        3202.841
+      ],
+      "median": 3133.928,
+      "low": 2979.058,
+      "high": 3202.841
+    },
+    "import": {
+      "runs": [
+        21.484,
+        26.558,
+        21.069,
+        22.944,
+        22.874
+      ],
+      "median": 22.874,
+      "low": 21.069,
+      "high": 26.558
+    },
+    "geometry": {
+      "runs": [
+        13.7,
+        14.431,
+        11.994,
+        14.434,
+        13.757
+      ],
+      "median": 13.757,
+      "low": 11.994,
+      "high": 14.434
+    },
+    "comparison": {
+      "runs": [
+        0.134,
+        0.134,
+        0.172,
+        0.169,
+        0.133
+      ],
+      "median": 0.134,
+      "low": 0.133,
+      "high": 0.172
+    },
+    "warm_batch": {
+      "runs": [
+        34.239,
+        36.509,
+        36.576,
+        37.865,
+        36.663
+      ],
+      "median": 36.576,
+      "low": 34.239,
+      "high": 37.865
+    }
+  },
+  "errors": [],
+  "files": [
+    "B1.step",
+    "C1.step",
+    "S1.step",
+    "T2-split.step"
+  ],
+  "benchmark": {
+    "version": "2",
+    "counts": {
+      "TN": 22,
+      "unsupported": 20,
+      "TP": 19,
+      "FN": 1
+    },
+    "dispatched": 60,
+    "no_volume_counts": {
+      "TN": 22,
+      "unsupported": 20,
+      "TP": 17,
+      "FN": 3
+    },
+    "detected_by": {
+      "holes_only": 9,
+      "both": 8,
+      "volume_only": 2
+    }
+  },
+  "detected": {
+    "ADV01_hole_shift_0p01mm": [
+      [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "TP"
+    ],
+    "ADV02_hole_shift_0p1mm": [
+      [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "TP"
+    ],
+    "ADV03_hole_shift_1p0mm": [
+      [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "TP"
+    ],
+    "ADV04_hole_diameter_change": [
+      [
+        "volume",
+        "stage_diameter"
+      ],
+      "TP"
+    ],
+    "ADV05_missing_hole": [
+      [
+        "volume",
+        "missing"
+      ],
+      "TP"
+    ],
+    "ADV06_extra_hole": [
+      [
+        "volume",
+        "extra"
+      ],
+      "TP"
+    ],
+    "ADV07_blind_to_through": [
+      [
+        "volume",
+        "type",
+        "through",
+        "depth",
+        "stage_depth"
+      ],
+      "TP"
+    ],
+    "ADV08_fillet_radius_wrong": [
+      [
+        "volume"
+      ],
+      "FN"
+    ],
+    "ADV10_pattern_spacing_wrong": [
+      [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra"
+      ],
+      "TP"
+    ],
+    "ADV11_pattern_count_wrong": [
+      [
+        "volume",
+        "missing"
+      ],
+      "TP"
+    ],
+    "ADV14_wrong_unit_inch": [
+      [
+        "volume"
+      ],
+      "FN"
+    ],
+    "ADV15_coord_rotation_90z": [
+      [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra"
+      ],
+      "TP"
+    ],
+    "ADV17_circular_pattern_angle_offset": [
+      [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra",
+        "extra"
+      ],
+      "TP"
+    ],
+    "ADV18_stepped_hole_inverted": [
+      [
+        "opening_deg",
+        "opening_z"
+      ],
+      "TP"
+    ],
+    "ADV20_pattern_wrong_skip": [
+      [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "TP"
+    ],
+    "ADV22_plate_thickness_error": [
+      [
+        "volume",
+        "opening_z",
+        "depth",
+        "stage_depth",
+        "opening_z",
+        "depth",
+        "stage_depth",
+        "opening_z",
+        "depth",
+        "stage_depth",
+        "opening_z",
+        "depth",
+        "stage_depth"
+      ],
+      "TP"
+    ],
+    "F01_wrong_hole_pos": [
+      [
+        "missing",
+        "missing",
+        "extra",
+        "extra"
+      ],
+      "TP"
+    ],
+    "F03_wrong_hole_dia": [
+      [
+        "volume",
+        "stage_diameter"
+      ],
+      "TP"
+    ],
+    "F04_wrong_blind_depth": [
+      [
+        "volume",
+        "depth",
+        "stage_depth"
+      ],
+      "TP"
+    ]
+  }
+}
