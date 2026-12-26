@@ -1,0 +1,373 @@
+{
+  "date": "2026-12-26",
+  "evaluator": "cadparts-witness 0.1.0 (build123d 0.15.0, Python 3.12.16)",
+  "kernel_lineage_note": "Reference specs derive from SOLIDWORKS 2026 (Parasolid); FreeCAD 26.3.0 and build123d 0.15.0 both export via Open CASCADE STEP processor 8.0.",
+  "exporters": [
+    {
+      "exporter": "FreeCAD-26.3",
+      "sample_step_origin": {
+        "schema": "AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }",
+        "file_name_raw": "'Open CASCADE Shape Model','2026-12-26T20:11:41',('Author'),( ''),'Open CASCADE STEP processor 8.0','FreeCAD','Unknown'"
+      },
+      "plate_A_face_count": 10,
+      "checks": [
+        {
+          "tool": "cadparts",
+          "label": "A_correct vs A.json (0 FP)",
+          "rc": 0,
+          "expected_rc": 0,
+          "status": "pass",
+          "expected_status": "pass",
+          "passed": true,
+          "detail": {
+            "issues": [],
+            "volume_delta_mm3": 4.641023e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "B1_wrong_7mm vs A.json (0 FN)",
+          "rc": 1,
+          "expected_rc": 1,
+          "status": "fail",
+          "expected_status": "fail",
+          "passed": true,
+          "detail": {
+            "issues": [
+              {
+                "kind": "missing",
+                "expected_index": 3,
+                "expected": {
+                  "x": 75.0,
+                  "y": 15.0,
+                  "diameter": 10
+                }
+              },
+              {
+                "kind": "extra",
+                "measured_index": 3,
+                "measured": {
+                  "x": 82.0,
+                  "y": 15.0,
+                  "diameter": 10.0
+                }
+              }
+            ],
+            "volume_delta_mm3": 4.641021e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "F01_correct vs F01.json (0 FP)",
+          "rc": 0,
+          "expected_rc": 0,
+          "status": "pass",
+          "expected_status": "pass",
+          "passed": true,
+          "detail": {
+            "issues": [],
+            "volume_delta_mm3": -1.058464e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "F01_wrong_10mm vs F01.json (0 FN)",
+          "rc": 1,
+          "expected_rc": 1,
+          "status": "fail",
+          "expected_status": "fail",
+          "passed": true,
+          "detail": {
+            "issues": [
+              {
+                "kind": "missing",
+                "expected_index": 0,
+                "expected": {
+                  "x": 25.0,
+                  "y": 30.0,
+                  "diameter": 12.0
+                }
+              },
+              {
+                "kind": "missing",
+                "expected_index": 1,
+                "expected": {
+                  "x": 75.0,
+                  "y": 30.0,
+                  "diameter": 12.0
+                }
+              },
+              {
+                "kind": "extra",
+                "measured_index": 0,
+                "measured": {
+                  "x": 35.0,
+                  "y": 30.0,
+                  "diameter": 12.0
+                }
+              },
+              {
+                "kind": "extra",
+                "measured_index": 1,
+                "measured": {
+                  "x": 85.0,
+                  "y": 30.0,
+                  "diameter": 12.0
+                }
+              }
+            ],
+            "volume_delta_mm3": -1.0584656e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "B01_correct vs B01.json (0.005mm)",
+          "rc": 0,
+          "expected_rc": 0,
+          "status": "pass",
+          "expected_status": "pass",
+          "passed": true,
+          "detail": {
+            "issues": [],
+            "volume_delta_mm3": 4.204304e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "B01_micro_shift_0p01mm vs B01.json (0.005mm)",
+          "rc": 1,
+          "expected_rc": 1,
+          "status": "fail",
+          "expected_status": "fail",
+          "passed": true,
+          "detail": {
+            "issues": [
+              {
+                "kind": "missing",
+                "expected_index": 0,
+                "expected": {
+                  "x": 40.0,
+                  "y": 30.0,
+                  "diameter": 16.0
+                }
+              },
+              {
+                "kind": "extra",
+                "measured_index": 0,
+                "measured": {
+                  "x": 40.01,
+                  "y": 30.0,
+                  "diameter": 16.0
+                }
+              }
+            ],
+            "volume_delta_mm3": 4.204304e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "B02_blind_hole vs B02_probe.json (out-of-scope)",
+          "rc": 3,
+          "expected_rc": 3,
+          "status": "unsupported",
+          "expected_status": "unsupported",
+          "passed": true,
+          "detail": {
+            "issues": [],
+            "volume_delta_mm3": null,
+            "reason": "blind bore or axial gap"
+          }
+        }
+      ]
+    },
+    {
+      "exporter": "build123d-0.15",
+      "sample_step_origin": {
+        "schema": "AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }",
+        "file_name_raw": "'Open CASCADE Shape Model','2026-12-26T20:02:47',('Author'),( 'Open CASCADE'),'Open CASCADE STEP processor 8.0','build123d', 'Unknown'"
+      },
+      "plate_A_face_count": 10,
+      "checks": [
+        {
+          "tool": "cadparts",
+          "label": "A_correct vs A.json (0 FP)",
+          "rc": 0,
+          "expected_rc": 0,
+          "status": "pass",
+          "expected_status": "pass",
+          "passed": true,
+          "detail": {
+            "issues": [],
+            "volume_delta_mm3": 4.641023e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "B1_wrong_7mm vs A.json (0 FN)",
+          "rc": 1,
+          "expected_rc": 1,
+          "status": "fail",
+          "expected_status": "fail",
+          "passed": true,
+          "detail": {
+            "issues": [
+              {
+                "kind": "missing",
+                "expected_index": 3,
+                "expected": {
+                  "x": 75.0,
+                  "y": 15.0,
+                  "diameter": 10
+                }
+              },
+              {
+                "kind": "extra",
+                "measured_index": 3,
+                "measured": {
+                  "x": 82.0,
+                  "y": 15.0,
+                  "diameter": 10.0
+                }
+              }
+            ],
+            "volume_delta_mm3": 4.641018e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "F01_correct vs F01.json (0 FP)",
+          "rc": 0,
+          "expected_rc": 0,
+          "status": "pass",
+          "expected_status": "pass",
+          "passed": true,
+          "detail": {
+            "issues": [],
+            "volume_delta_mm3": -1.058471e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "F01_wrong_10mm vs F01.json (0 FN)",
+          "rc": 1,
+          "expected_rc": 1,
+          "status": "fail",
+          "expected_status": "fail",
+          "passed": true,
+          "detail": {
+            "issues": [
+              {
+                "kind": "missing",
+                "expected_index": 0,
+                "expected": {
+                  "x": 25.0,
+                  "y": 30.0,
+                  "diameter": 12.0
+                }
+              },
+              {
+                "kind": "missing",
+                "expected_index": 1,
+                "expected": {
+                  "x": 75.0,
+                  "y": 30.0,
+                  "diameter": 12.0
+                }
+              },
+              {
+                "kind": "extra",
+                "measured_index": 0,
+                "measured": {
+                  "x": 35.0,
+                  "y": 30.0,
+                  "diameter": 12.0
+                }
+              },
+              {
+                "kind": "extra",
+                "measured_index": 1,
+                "measured": {
+                  "x": 85.0,
+                  "y": 30.0,
+                  "diameter": 12.0
+                }
+              }
+            ],
+            "volume_delta_mm3": -1.058484e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "B01_correct vs B01.json (0.005mm)",
+          "rc": 0,
+          "expected_rc": 0,
+          "status": "pass",
+          "expected_status": "pass",
+          "passed": true,
+          "detail": {
+            "issues": [],
+            "volume_delta_mm3": 4.204296e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "B01_micro_shift_0p01mm vs B01.json (0.005mm)",
+          "rc": 1,
+          "expected_rc": 1,
+          "status": "fail",
+          "expected_status": "fail",
+          "passed": true,
+          "detail": {
+            "issues": [
+              {
+                "kind": "missing",
+                "expected_index": 0,
+                "expected": {
+                  "x": 40.0,
+                  "y": 30.0,
+                  "diameter": 16.0
+                }
+              },
+              {
+                "kind": "extra",
+                "measured_index": 0,
+                "measured": {
+                  "x": 40.01,
+                  "y": 30.0,
+                  "diameter": 16.0
+                }
+              }
+            ],
+            "volume_delta_mm3": 4.204296e-05,
+            "reason": null
+          }
+        },
+        {
+          "tool": "cadparts",
+          "label": "B02_blind_hole vs B02_probe.json (out-of-scope)",
+          "rc": 3,
+          "expected_rc": 3,
+          "status": "unsupported",
+          "expected_status": "unsupported",
+          "passed": true,
+          "detail": {
+            "issues": [],
+            "volume_delta_mm3": null,
+            "reason": "blind bore or axial gap"
+          }
+        }
+      ]
+    }
+  ]
+}

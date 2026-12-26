@@ -6,7 +6,8 @@
 - [x] Position, diameter, volume, valid solid and ambiguity checks
 - [x] JSON reports, batch mode and process exit codes
 - [x] Confirm the remote Linux workflow on GitHub Actions (Python 3.12 and 3.13)
-- [ ] Test a second CAD exporter in the field
+- [x] Test a second CAD exporter (FreeCAD 26.3.0 & build123d 0.15.0: 6/6 in-scope pass/fail exact, 2/2 blind-hole `unsupported`, 0 FP / 0 FN; see [docs/verification.md](docs/verification.md))
+- [ ] Collect external field feedback and test a non-Parasolid / non-OCCT CAD exporter (e.g., ACIS or CGM)
 
 ## Next decisions
 
