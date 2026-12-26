@@ -46,6 +46,10 @@
 - 主入口始终取大端。下端开口用 `-Z` 和下端面的 Z。平底盲孔用 `through: false`，第二段只写交界至平底的长度。必须恰有两段，第一段仅写轴向锥深，第二段写圆柱直径及长度。
 - `angle_deg` 是大于 0° 且小于 180° 的全角，`outer_diameter_mm` 必须大于底孔直径。两项至少指定一项，均指定时分别核验。未列出的量只测量，不反推标称值。全角与开口方向分别使用 `angle_tolerance_deg`，两个直径使用 `diameter_tolerance_mm`。两段深度及其总和分别使用 `depth_tolerance_mm`。各项均含边界。
 - `inspect` 在孔对象中给出 `angle_deg`、`outer_diameter_mm`、`cone_depth_mm`、`pilot_diameter_mm`。输出首段 diameter 为口径，交界高度取首段的 z_min（+Z）或 z_max（-Z）。同口径改为 120° 时，锥深约 2.886751 mm，圆柱长约 13.113249 mm。按上例核验将报告 angle_deg 偏大 30° 和两项 stage_depth 超差，总深仍为 16 mm。
+- `patch_angles_deg` 按升序保留每个解析锥面分片的全角，重复值也保留。孔级 `angle_deg` 显示最大角。图样指定全角时，逐片按十进制标称值计算偏差，绝对偏差最大的一片决定验收结果。若并列取较大角。超差时 `issues` 中的 `actual` 和带符号的 `deviation` 对应该片，因此负向超差时该片可能是最小角。归并时所有分片的有符号斜率须同向，最大值与最小值之差须小于 1e-9，否则拒判。
+- 对已配对的锥形沉孔，仅指定口径或仅指定全角时，`warnings` 中增加对象，`code` 为 `unverified_dimension`，`feature` 为 `countersink`，`field` 为未核验的 `angle_deg` 或 `outer_diameter_mm`。用 `expected_index` 和 `measured_index` 定位孔。该警告不改变验收结果，`--explain` 同步提示。原有位置精度警告仍为字符串。
+
+**开口与净空边界。** 仅验证局部沉孔几何。开口探针在端面外沿轴线偏移 1e-5 mm 处检查单点。通过不保证孔口外侧无遮挡，也不保证螺钉可实际穿入。轴向净空检查不在本版合同内。
 
 ## 几何判据
 

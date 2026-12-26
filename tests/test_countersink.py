@@ -177,3 +177,93 @@ def test_mouth_and_type(measured):
     assert (issue["kind"], issue["deviation"]) == ("outer_diameter_mm", -0.2)
     plain = v.extract(Pos(0, 0, 10) * Box(50, 40, 20) - Pos(2, 0, 10) * Cylinder(3, 22))
     assert v.compare(plain, drawing())["issues"][0]["kind"] == "type"
+
+
+def segmented_plate(angles, depth=3):
+    """Build from the throat to the mouth, retaining the original cone patches."""
+    plate = Pos(0, 0, 10) * Box(50, 40, 20)
+    height = depth / len(angles)
+    radius = 3
+    with SkipClean():
+        plate -= Pos(2, 0, 10) * Cylinder(3, 22)
+        for i, angle in enumerate(angles):
+            outer = radius + height * math.tan(math.radians(angle / 2))
+            z = 20 - depth + (i + 0.5) * height
+            plate -= Pos(2, 0, z) * Cone(radius, outer, height)
+            radius = outer
+    return plate
+
+
+INSIDE = 90.09999998998
+OUTSIDE = 90.10000002000
+
+
+@pytest.mark.parametrize(
+    "angles,worst",
+    [
+        ([INSIDE, OUTSIDE], OUTSIDE),
+        ([OUTSIDE, INSIDE], OUTSIDE),
+        ([INSIDE, 90.09999998], None),
+        ([INSIDE, OUTSIDE, INSIDE], OUTSIDE),
+        ([89.90000001, 89.89999998, 89.90000001], 89.89999998),
+    ],
+)
+def test_all_patch_angles(tmp_path, angles, worst):
+    path = step(tmp_path, segmented_plate(angles))
+    report = v.verify(path, drawing())
+    assert report["status"] == ("fail" if worst is not None else "pass")
+    (hole,) = report["measured"]["holes"]
+    assert len(hole["stages"][0]["faces"]) == len(angles)
+    assert hole["patch_angles_deg"] == pytest.approx(sorted(angles), abs=1e-9)
+    assert hole["angle_deg"] == max(hole["patch_angles_deg"])
+    if worst is not None:
+        (issue,) = report["issues"]
+        assert issue["kind"] == "angle_deg"
+        assert issue["actual"] == pytest.approx(worst, abs=1e-9)
+        assert issue["deviation"] == pytest.approx(worst - 90, abs=1e-9)
+
+
+def test_incompatible_cones(tmp_path):
+    path = step(tmp_path, segmented_plate([90, 90.01]))
+    assert v.check_file(path, None)["status"] == "unsupported"
+
+
+@pytest.mark.parametrize(
+    "missing,angle,depth",
+    [
+        ("angle_deg", 120, 0.1 / math.tan(math.radians(60))),
+        ("outer_diameter_mm", 90, 0.14),
+    ],
+)
+def test_unverified_dimension(tmp_path, capsys, missing, angle, depth):
+    path = step(tmp_path, segmented_plate([angle], depth))
+    spec = drawing()
+    spec["holes"][0].update(
+        outer_diameter_mm=6.2, stages=[{"depth": 0.1}, {"diameter": 6, "depth": 19.9}]
+    )
+    full = v.verify(path, spec)
+    assert full["status"] == "fail"
+    assert [issue["kind"] for issue in full["issues"]] == [missing]
+    assert not full["warnings"]
+    del spec["holes"][0][missing]
+    assert v.emit(v.verify(path, spec), True) == 0
+    captured = capsys.readouterr()
+    report = json.loads(captured.out)
+    assert report["status"] == "pass"
+    assert report["warnings"] == [
+        {
+            "code": "unverified_dimension",
+            "feature": "countersink",
+            "expected_index": 0,
+            "measured_index": 0,
+            "field": missing,
+        }
+    ]
+    assert f"{missing} not verified" in captured.err
+
+
+def test_missing_patch_evidence():
+    actual = v.extract(part(split=True))
+    actual["holes"][0]["patch_angles_deg"].pop()
+    with pytest.raises(v.Unsupported, match="incomplete countersink angle"):
+        v.compare(actual, drawing())

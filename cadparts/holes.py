@@ -32,7 +32,7 @@ class Wall:
     edges: set
     # For a cone, radius denotes the mouth and side points towards it.
     side: int = 0
-    angle: float | None = None
+    angles: tuple[float, ...] = ()
     throat: float | None = None
 
 
@@ -125,7 +125,15 @@ def planar_regions(planes):
 def cone_walls(cones, probe):
     """Join only connected patches of one analytic frustum."""
     for ids in components({i: data[3] for i, data in cones.items()}):
-        _, xy, slope, _ = cones[ids[0]]
+        # Bound the entire spread, independent of face enumeration order.
+        slopes = [cones[i][2] for i in ids]
+        slope, maximum = min(slopes), max(slopes)
+        require(
+            slope * maximum > 0 and maximum - slope < TILT,
+            f"inconsistent cone slopes {ids}",
+        )
+        xy = min(cones[i][1] for i in ids)
+        angles = []
         side = 1 if slope > 0 else -1
         edges = set()
         area = 0
@@ -133,13 +141,14 @@ def cone_walls(cones, probe):
         for i in ids:
             face, center, gradient, boundary_edges = cones[i]
             require(
-                math.dist(center, xy) <= JOIN and abs(gradient - slope) < TILT,
+                math.dist(center, xy) <= JOIN,
                 f"inconsistent cone {i}",
             )
             edges.update(boundary_edges)
             area += face.area
             box = face.bounding_box()
             cone = face.geom_adaptor().Cone()
+            angles.append(math.degrees(2 * abs(cone.SemiAngle())))
             for z in (box.min.Z, box.max.Z):
                 r = cone.RefRadius() + gradient * (z - cone.Location().Z())
                 rims.append((z, r))
@@ -167,7 +176,7 @@ def cone_walls(cones, probe):
             ids,
             edges,
             side,
-            math.degrees(2 * math.atan(abs(slope))),
+            tuple(sorted(angles)),
             inner,
         )
 
@@ -439,7 +448,8 @@ def extract(model):
             )
             kind = "countersink"
             details = {
-                "angle_deg": first.angle,
+                "angle_deg": first.angles[-1],
+                "patch_angles_deg": list(first.angles),
                 "outer_diameter_mm": 2 * first.radius,
                 "cone_depth_mm": stages[0]["depth"],
                 "pilot_diameter_mm": 2 * last.radius,

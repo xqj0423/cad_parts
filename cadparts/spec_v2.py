@@ -139,6 +139,11 @@ def compare(actual, spec):
     pairs, distances = associate(expected, got, tol[TOLS[0]])
     issues = []
     matches = []
+    warnings = []
+    if tol[TOLS[0]] < JOIN:
+        warnings.append(
+            "position tolerance below topology join threshold; verify source precision"
+        )
 
     def check(kind, e, a, limit=None, diff=None, i=None, j=None, stage=None):
         if limit is not None:
@@ -227,8 +232,29 @@ def compare(actual, spec):
         check("stage_count", len(e["stages"]), len(a["stages"]), 0, i=i, j=j)
         if e["type"] == a["type"] == "countersink":
             for k, t in (("angle_deg", TOLS[3]), ("outer_diameter_mm", TOLS[1])):
-                if k in e:
-                    check(k, e[k], a[k], tol[t], i=i, j=j, stage=0)
+                if k not in e:
+                    warnings.append(
+                        {
+                            "code": "unverified_dimension",
+                            "feature": "countersink",
+                            "expected_index": i,
+                            "measured_index": j,
+                            "field": k,
+                        }
+                    )
+                    continue
+                value = a[k]
+                if k == "angle_deg":
+                    angles = a.get("patch_angles_deg")
+                    if not angles or len(angles) != len(a["stages"][0]["faces"]):
+                        raise Unsupported("incomplete countersink angle evidence")
+                    nominal = Decimal(str(e[k]))
+                    # Equal absolute deviations select the larger angle.
+                    value = max(
+                        angles,
+                        key=lambda angle: (abs(Decimal(str(angle)) - nominal), angle),
+                    )
+                check(k, e[k], value, tol[t], i=i, j=j, stage=0)
         for n, (s, r) in enumerate(zip(e["stages"], a["stages"])):
             if n:
                 offset = math.hypot(_delta(r["x"], e["x"]), _delta(r["y"], e["y"]))
@@ -265,11 +291,7 @@ def compare(actual, spec):
         outline_check=outline_check,
         measured=actual,
         effective_tolerances=tol,
-        warnings=[
-            "position tolerance below topology join threshold; verify source precision"
-        ]
-        if tol[TOLS[0]] < JOIN
-        else [],
+        warnings=warnings,
         matches=matches,
         issues=issues,
     )
