@@ -9,6 +9,6 @@
 - [x] Test a second CAD exporter (FreeCAD 26.3.0 & build123d 0.15.0: 6/6 in-scope pass/fail exact, 2/2 blind-hole `unsupported`, 0 FP / 0 FN; see [docs/verification.md](docs/verification.md))
 - [ ] Collect external field feedback and test a non-Parasolid / non-OCCT CAD exporter (e.g., ACIS or CGM)
 
-## Next decisions
+## 0.2 local candidate
 
-Measure false positives on different STEP writers before expanding bore support. Collect minimal licensed examples of split walls and unusual seams. Evaluate datum selection only if reviewers need transforms. Keep assemblies, GD&T and manufacturing approval outside this release.
+See [local evidence](docs/acceptance-v2.md) for the analytic Z-hole contract and exporter trials. Next evaluate persistent face selection across imports and additional datum directions. Assemblies, GD&T and manufacturing approval remain outside scope.

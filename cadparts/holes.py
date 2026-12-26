@@ -1,0 +1,361 @@
+"""Analytic Z bores. Join actual shared edges before reasoning about depth."""
+
+import math
+from collections import defaultdict
+from dataclasses import dataclass
+
+from build123d import Face, GeomType, Wire
+from nanocct.BRepClass3d import BRepClass3d_SolidClassifier
+from nanocct.gp import gp_Pnt
+from nanocct.TopAbs import TopAbs_IN, TopAbs_OUT
+
+from .contract import MAX_HOLES, _delta
+
+JOIN = 1e-6
+TILT = 1e-9
+KERNEL = 1e-7
+PROBE = 1e-5
+
+
+class Unsupported(ValueError):
+    """Insufficient geometric evidence for this contract."""
+
+
+@dataclass
+class Wall:
+    xy: tuple
+    radius: float
+    lo: float
+    hi: float
+    faces: list
+    edges: set
+
+
+def require(ok, why):
+    if not ok:
+        raise Unsupported(why)
+
+
+def components(links, compatible=None):
+    """Connected components of faces via edges, or edges via vertices."""
+    owners = defaultdict(set)
+    for i, items in links.items():
+        for item in items:
+            owners[item].add(i)
+    left = set(links)
+    while left:
+        group = {left.pop()}
+        todo = list(group)
+        while todo:
+            i = todo.pop()
+            for item in links[i]:
+                new = owners[item] & left
+                if compatible:
+                    new = {j for j in new if compatible(i, j)}
+                left -= new
+                group.update(new)
+                todo.extend(new)
+        yield sorted(group)
+
+
+def planar_regions(planes):
+    """Cancel shared seams before classifying rims. Preserve imported edge identities."""
+    edges = {i: set(f.edges()) for i, (f, _) in planes.items()}
+
+    def aligned(i, j):
+        # Two adjacent planes sharing an edge are coplanar if their normals agree.
+        return (planes[i][1] - planes[j][1]).length < TILT
+
+    for ids in components(edges, aligned):
+        i = ids[0]
+        face, n = planes[i]
+        if len(ids) == 1:
+            outer, holes = face.outer_wire(), face.inner_wires()
+        else:
+            boundary = set()
+            for j in ids:
+                require(aligned(i, j), f"normal drift on plane {i}")
+                boundary.symmetric_difference_update(edges[j])
+            perimeter = list(boundary)
+            vertices = {k: set(e.vertices()) for k, e in enumerate(perimeter)}
+            degree = defaultdict(int)
+            for ends in vertices.values():
+                require(len(ends) in (1, 2), f"invalid boundary on plane {i}")
+                for vertex in ends:
+                    degree[vertex] += 2 if len(ends) == 1 else 1
+            require(
+                degree and all(v == 2 for v in degree.values()),
+                f"branched boundary on plane {i}",
+            )
+            loops = []
+            try:
+                for group in components(vertices):
+                    originals = {perimeter[k] for k in group}
+                    wire = Wire(list(originals), sequenced=True)
+                    require(
+                        wire.is_closed and set(wire.edges()) == originals,
+                        f"broken loop on plane {i}",
+                    )
+                    loops.append((Face(wire).area, wire))
+            except (ValueError, RuntimeError) as exc:
+                raise Unsupported(f"cannot reconstruct plane {i}") from exc
+            loops.sort(key=lambda pair: pair[0], reverse=True)
+            area, outer = loops[0]
+            holes = [wire for _, wire in loops[1:]]
+            require(
+                math.isclose(
+                    area - sum(a for a, _ in loops[1:]),
+                    sum(planes[j][0].area for j in ids),
+                    rel_tol=1e-7,
+                    abs_tol=1e-8,
+                ),
+                f"area mismatch on plane {i}",
+            )
+        if abs(n.Z) < TILT:
+            require(not holes, f"side opening on face {i}")
+        else:
+            yield i, face.center().Z, 1 if n.Z > 0 else -1, outer, holes, ids
+
+
+def collect(solid, probe):
+    planes = {}
+    inner = {}
+    convex = set()
+    for i, f in enumerate(solid.faces()):
+        n = f.normal_at()
+        if f.geom_type == GeomType.PLANE:
+            require(
+                abs(n.Z) < TILT or math.hypot(n.X, n.Y) < TILT, f"inclined plane {i}"
+            )
+            planes[i] = (f, n)
+            continue
+        require(
+            f.geom_type == GeomType.CYLINDER,
+            f"unsupported surface {i}: {f.geom_type.name}",
+        )
+        axis = f.axis_of_rotation
+        require(
+            axis and math.hypot(axis.direction.X, axis.direction.Y) < TILT,
+            f"non-Z cylinder {i}",
+        )
+        x, y = axis.position.X, axis.position.Y
+        r = f.radius
+        p = f.center()
+        u, v = (p.X - x) / r, (p.Y - y) / r
+        inward = u * n.X + v * n.Y < 0
+        for sign in (-1, 1):
+            material = (sign == 1) == inward
+            probe(
+                x + u * (r + sign * PROBE),
+                y + v * (r + sign * PROBE),
+                p.Z,
+                material,
+                f"wall {i}",
+            )
+        if inward:
+            inner[i] = (f, (x, y), r, set(f.edges()))
+        else:
+            convex.update(f.edges())
+    walls = []
+    for ids in components({i: data[3] for i, data in inner.items()}):
+        _, xy, r, _ = inner[ids[0]]
+        edges = set()
+        area = 0
+        heights = []
+        for i in ids:
+            face, center, radius, boundary = inner[i]
+            require(
+                math.dist(center, xy) <= JOIN and abs(radius - r) <= JOIN,
+                f"inconsistent cylinder {i}",
+            )
+            edges.update(boundary)
+            box = face.bounding_box()
+            heights.extend([box.min.Z, box.max.Z])
+            area += face.area
+        lo, hi = min(heights), max(heights)
+        require(
+            min(r, hi - lo) > 2 * PROBE
+            and math.isclose(
+                area, math.tau * r * (hi - lo), rel_tol=1e-7, abs_tol=1e-8
+            ),
+            f"partial or tiny wall {ids}",
+        )
+        probe(*xy, (lo + hi) / 2, False, f"blocked center {ids}")
+        walls.append(Wall(xy, r, lo, hi, ids, edges))
+    return planes, convex, walls
+
+
+def endpoints(planes, convex, walls, probe):
+    owner = {edge: i for i, w in enumerate(walls) for edge in w.edges}
+    ends = {}
+    for face_id, z, normal, outline, holes, ids in planar_regions(planes):
+
+        def ring(wire, face_id=face_id, z=z):
+            edges = set(wire.edges())
+            ids = {owner.get(e) for e in edges}
+            if ids == {None}:
+                return None
+            require(len(ids) == 1 and None not in ids, f"mixed rim {face_id}")
+            i = ids.pop()
+            w = walls[i]
+            require(
+                all(e.geom_type == GeomType.CIRCLE for e in edges)
+                and abs(wire.length - math.tau * w.radius) < JOIN,
+                f"incomplete rim {face_id}",
+            )
+            side = 1 if abs(z - w.hi) <= JOIN else -1
+            require(
+                abs(z - (w.hi if side == 1 else w.lo)) <= JOIN, f"interrupted wall {i}"
+            )
+            require((i, side) not in ends, f"duplicate rim {i}")
+            return i, side
+
+        outer = ring(outline)
+        rims = [ring(wire) for wire in holes]
+        if outer is None:
+            for wire, key in zip(holes, rims):
+                if key is None:
+                    require(
+                        set(wire.edges()) <= convex,
+                        f"unclassified opening on plane {face_id}",
+                    )
+                    continue
+                i, s = key
+                require(s == normal, f"reversed mouth {face_id}")
+                probe(*walls[i].xy, z + s * PROBE, False, f"mouth {i}")
+                ends[key] = ("open", ids, None)
+            continue
+        i, s = outer
+        w = walls[i]
+        require(s == -normal, f"reversed floor {face_id}")
+        if not rims:
+            probe(*w.xy, z + s * PROBE, True, f"floor {face_id}")
+            ends[outer] = ("floor", ids, None)
+        else:
+            require(
+                len(rims) == 1 and rims[0] is not None,
+                f"annular or branched cavity {face_id}",
+            )
+            j, t = rims[0]
+            other = walls[j]
+            require(
+                t == -s
+                and math.dist(w.xy, other.xy) <= JOIN
+                and w.radius - other.radius > JOIN,
+                f"eccentric shoulder {face_id}",
+            )
+            probe(*w.xy, z, False, f"shoulder {face_id}")
+            ends[outer] = ("join", ids, j)
+            ends[rims[0]] = ("join", ids, i)
+    require(len(ends) == 2 * len(walls), "missing planar end or interrupted cylinder")
+    return ends
+
+
+def extract(model):
+    solids = model.solids()
+    require(
+        len(solids) == 1 and len(model.faces()) == len(solids[0].faces()),
+        "expected one solid without extra faces",
+    )
+    solid = solids[0]
+    volume = solid.volume
+    require(solid.is_valid and math.isfinite(volume) and volume > 0, "invalid solid")
+    require(len(solid.shells()) == 1, "enclosed cavity or multiple shells")
+    classifier = BRepClass3d_SolidClassifier(solid.wrapped)
+
+    def probe(x, y, z, inside, context):
+        classifier.Perform(gp_Pnt(x, y, z), KERNEL)
+        require(
+            classifier.State() == (TopAbs_IN if inside else TopAbs_OUT),
+            f"{context}: uncertain material at {(x, y, z)}",
+        )
+
+    planes, convex, walls = collect(solid, probe)
+    ends = endpoints(planes, convex, walls, probe)
+    result = []
+    seen = set()
+    for (start, side), (tag, _, _) in ends.items():
+        if tag != "open" or start in seen:
+            continue
+        i = start
+        chain = []
+        while True:
+            require(i not in seen, "cyclic passage")
+            seen.add(i)
+            chain.append(i)
+            tag, _, j = ends[i, -side]
+            if tag != "join":
+                break
+            i = j
+        through = tag == "open"
+        if through and (
+            (len(chain) == 2 and walls[chain[0]].radius < walls[chain[-1]].radius)
+            or (len(chain) != 2 and side < 0)
+        ):
+            side = -side
+            chain.reverse()
+        first, last = walls[chain[0]], walls[chain[-1]]
+        x, y = first.xy
+        z = first.hi if side > 0 else first.lo
+        end = last.lo if side > 0 else last.hi
+        stages = []
+        for k in chain:
+            w = walls[k]
+            require(math.dist(first.xy, w.xy) <= JOIN, "cumulative axis drift")
+            stages.append(
+                dict(
+                    x=w.xy[0],
+                    y=w.xy[1],
+                    axis_drift_mm=math.dist(first.xy, w.xy),
+                    diameter=2 * w.radius,
+                    depth=_delta(w.hi, w.lo),
+                    z_min=w.lo,
+                    z_max=w.hi,
+                    faces=w.faces,
+                )
+            )
+        kind = (
+            ("through" if through else "blind")
+            if len(chain) == 1
+            else ("counterbore" if through and len(chain) == 2 else "stepped")
+        )
+        result.append(
+            dict(
+                type=kind,
+                x=x,
+                y=y,
+                z=z,
+                axis=[0, 0, 1],
+                opening="+Z" if side > 0 else "-Z",
+                through=through,
+                diameter=stages[0]["diameter"],
+                depth=abs(_delta(z, end)),
+                stages=stages,
+                max_axis_drift_mm=max(a["axis_drift_mm"] for a in stages),
+                evidence=dict(
+                    entry_face=ends[chain[0], side][1][0],
+                    entry_region=ends[chain[0], side][1],
+                    end_regions=[ends[k, -side][1] for k in chain],
+                    end_faces=[ends[k, -side][1][0] for k in chain],
+                    end_z=end,
+                    termination="open" if through else "floor",
+                    checks=[
+                        "full lateral area",
+                        "shared circular rims",
+                        "radial material",
+                        "axis void",
+                        "end probes",
+                    ],
+                ),
+            )
+        )
+    require(len(result) <= MAX_HOLES, "too many bores")
+    require(len(seen) == len(walls), "unreachable cavity")
+    return dict(
+        units="mm",
+        frame="part-xy",
+        solids=1,
+        valid=True,
+        volume_mm3=volume,
+        holes=sorted(result, key=lambda h: (h["x"], h["y"], h["z"])),
+    )

@@ -1,0 +1,1035 @@
+{
+  "errors": [],
+  "files": [
+    "B1.step",
+    "C1.step",
+    "S1.step",
+    "T2-split.step"
+  ],
+  "milliseconds": {
+    "python": {
+      "runs": [
+        80.856,
+        70.474,
+        67.276,
+        55.963,
+        51.478
+      ],
+      "median": 67.276,
+      "low": 51.478,
+      "high": 80.856
+    },
+    "cli_one": {
+      "runs": [
+        3890.27,
+        3668.211,
+        3749.396,
+        3442.465,
+        3433.928
+      ],
+      "median": 3668.211,
+      "low": 3433.928,
+      "high": 3890.27
+    },
+    "cli_batch": {
+      "runs": [
+        4036.261,
+        3786.42,
+        3672.68,
+        3361.935,
+        3414.989
+      ],
+      "median": 3672.68,
+      "low": 3361.935,
+      "high": 4036.261
+    },
+    "import": {
+      "runs": [
+        31.439,
+        39.636,
+        24.019,
+        23.777,
+        25.213
+      ],
+      "median": 25.213,
+      "low": 23.777,
+      "high": 39.636
+    },
+    "geometry": {
+      "runs": [
+        12.912,
+        23.648,
+        15.772,
+        13.876,
+        18.029
+      ],
+      "median": 15.772,
+      "low": 12.912,
+      "high": 23.648
+    },
+    "comparison": {
+      "runs": [
+        0.114,
+        0.192,
+        0.142,
+        0.11,
+        0.147
+      ],
+      "median": 0.142,
+      "low": 0.11,
+      "high": 0.192
+    },
+    "warm_batch": {
+      "runs": [
+        38.646,
+        54.771,
+        64.923,
+        35.254,
+        56.532
+      ],
+      "median": 54.771,
+      "low": 35.254,
+      "high": 64.923
+    }
+  },
+  "cases": {
+    "T1": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39434.513322353814,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "T2-split": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39434.513322353836,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "T3-offset": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 38994.69035085117,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              8.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "T4-extra": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "extra"
+      ],
+      "volume": 39183.18591006658,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ],
+        [
+          "+Z",
+          "through",
+          [
+            [
+              4.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "T5-missing": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "missing"
+      ],
+      "volume": 39434.513322353814,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "T6-units": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 38429.20367320505,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              10.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "B1": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39773.80532894152,
+      "profiles": [
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              8.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "B2-bottom": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39807.57744996762,
+      "profiles": [
+        [
+          "-Z",
+          "blind",
+          [
+            [
+              7.0,
+              5.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "B3-type": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "type",
+        "through",
+        "depth",
+        "stage_depth"
+      ],
+      "volume": 39462.78765623613,
+      "profiles": [
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              19.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "B4-volume": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "depth",
+        "stage_diameter",
+        "stage_depth"
+      ],
+      "volume": 39773.805328941526,
+      "profiles": [
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              12.0,
+              2.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "B5-web": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 38994.740616333685,
+      "profiles": [
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              8.0,
+              19.999
+            ]
+          ]
+        ]
+      ]
+    },
+    "B6-depth": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "depth",
+        "stage_depth"
+      ],
+      "volume": 39745.53099505922,
+      "profiles": [
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              9.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "C1": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39095.22131576612,
+      "profiles": [
+        [
+          "+Z",
+          "counterbore",
+          [
+            [
+              12.0,
+              4.0
+            ],
+            [
+              6.0,
+              16.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "C2-inverted": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "opening_deg",
+        "opening_z"
+      ],
+      "volume": 39095.22131576616,
+      "profiles": [
+        [
+          "-Z",
+          "counterbore",
+          [
+            [
+              12.0,
+              4.0
+            ],
+            [
+              6.0,
+              16.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "C3-diameter": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "stage_diameter"
+      ],
+      "volume": 39086.128289989574,
+      "profiles": [
+        [
+          "+Z",
+          "counterbore",
+          [
+            [
+              12.12,
+              4.0
+            ],
+            [
+              6.0,
+              16.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "C4-depth": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "stage_depth",
+        "stage_depth"
+      ],
+      "volume": 39010.398314119186,
+      "profiles": [
+        [
+          "+Z",
+          "counterbore",
+          [
+            [
+              12.0,
+              5.0
+            ],
+            [
+              6.0,
+              15.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "C5-bottom": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39391.316423367,
+      "profiles": [
+        [
+          "-Z",
+          "counterbore",
+          [
+            [
+              9.0,
+              7.0
+            ],
+            [
+              4.0,
+              13.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "C6-recut": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39095.22131576612,
+      "profiles": [
+        [
+          "+Z",
+          "counterbore",
+          [
+            [
+              12.0,
+              4.0
+            ],
+            [
+              6.0,
+              16.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "S1": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 38806.19479163585,
+      "profiles": [
+        [
+          "+Z",
+          "stepped",
+          [
+            [
+              14.0,
+              3.0
+            ],
+            [
+              10.0,
+              5.0
+            ],
+            [
+              6.0,
+              12.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "S2-order": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "stage_diameter",
+        "stage_diameter"
+      ],
+      "volume": 38655.39834426353,
+      "profiles": [
+        [
+          "+Z",
+          "stepped",
+          [
+            [
+              10.0,
+              3.0
+            ],
+            [
+              14.0,
+              5.0
+            ],
+            [
+              6.0,
+              12.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "S3-reverse": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "stage_diameter",
+        "stage_depth",
+        "stage_diameter",
+        "stage_depth"
+      ],
+      "volume": 38806.194791635906,
+      "profiles": [
+        [
+          "+Z",
+          "stepped",
+          [
+            [
+              6.0,
+              12.0
+            ],
+            [
+              10.0,
+              5.0
+            ],
+            [
+              14.0,
+              3.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "S4-blind": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39180.044317413034,
+      "profiles": [
+        [
+          "+Z",
+          "stepped",
+          [
+            [
+              12.0,
+              4.0
+            ],
+            [
+              6.0,
+              13.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "S5-double": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 38944.424868393835,
+      "profiles": [
+        [
+          "+Z",
+          "stepped",
+          [
+            [
+              12.0,
+              4.0
+            ],
+            [
+              6.0,
+              13.0
+            ],
+            [
+              10.0,
+              3.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "S6-four": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 38705.66382672099,
+      "profiles": [
+        [
+          "+Z",
+          "stepped",
+          [
+            [
+              18.0,
+              1.0
+            ],
+            [
+              14.0,
+              2.0
+            ],
+            [
+              10.0,
+              5.0
+            ],
+            [
+              6.0,
+              12.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "F1-boss": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 40251.32741228714,
+      "profiles": []
+    },
+    "F2-boss": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39685.84073464099,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "F3-fillet": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39005.30964914898,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "F4-fillet": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39005.30964914886,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "F5-rim": {
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "reason": "unsupported surface 1: TORUS",
+      "issues": [],
+      "volume": null,
+      "profiles": []
+    },
+    "W0": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39434.54159668772,
+      "profiles": [
+        [
+          "-Z",
+          "blind",
+          [
+            [
+              6.0,
+              11.999
+            ]
+          ]
+        ],
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              8.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "W1": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39623.38587268766,
+      "profiles": [
+        [
+          "-Z",
+          "blind",
+          [
+            [
+              4.0,
+              11.97
+            ]
+          ]
+        ],
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              8.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "W2": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39220.88502190974,
+      "profiles": [
+        [
+          "-Z",
+          "blind",
+          [
+            [
+              8.0,
+              11.0
+            ]
+          ]
+        ],
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              8.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "W3": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39575.884991765364,
+      "profiles": [
+        [
+          "-Z",
+          "blind",
+          [
+            [
+              6.0,
+              7.0
+            ]
+          ]
+        ],
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              8.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "L0": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39425.049274484874,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.05,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "L1": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "stage_diameter"
+      ],
+      "volume": 39425.04737381975,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.05001,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "L2": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39434.513322353814,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "L3": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "missing",
+        "extra",
+        "unmatched_xy_distance"
+      ],
+      "volume": 39434.513322353814,
+      "profiles": [
+        [
+          "+Z",
+          "through",
+          [
+            [
+              6.0,
+              20.0
+            ]
+          ]
+        ]
+      ]
+    },
+    "L4-depth": {
+      "expected": "pass",
+      "actual": "pass",
+      "reason": null,
+      "issues": [],
+      "volume": 39772.39161224741,
+      "profiles": [
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              8.05
+            ]
+          ]
+        ]
+      ]
+    },
+    "L5-depth": {
+      "expected": "fail",
+      "actual": "fail",
+      "reason": null,
+      "issues": [
+        "depth",
+        "stage_depth"
+      ],
+      "volume": 39772.39132950406,
+      "profiles": [
+        [
+          "+Z",
+          "blind",
+          [
+            [
+              6.0,
+              8.05001
+            ]
+          ]
+        ]
+      ]
+    },
+    "U1-sealed": {
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "reason": "enclosed cavity or multiple shells",
+      "issues": [],
+      "volume": null,
+      "profiles": []
+    },
+    "U2-slot": {
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "reason": "partial or tiny wall [7]",
+      "issues": [],
+      "volume": null,
+      "profiles": []
+    },
+    "U3-ring": {
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "reason": "blocked center [6]: uncertain material at (0.0, 0.0, 16.0)",
+      "issues": [],
+      "volume": null,
+      "profiles": []
+    },
+    "U4-side": {
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "reason": "side opening on face 0",
+      "issues": [],
+      "volume": null,
+      "profiles": []
+    },
+    "U5-invalid": {
+      "expected": "error",
+      "actual": "error",
+      "reason": "expected STEP Part 21 text",
+      "issues": [],
+      "volume": null,
+      "profiles": []
+    },
+    "U6-ambiguous": {
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "reason": "ambiguous one-to-one position zones at expected indices [0, 1]",
+      "issues": [],
+      "volume": null,
+      "profiles": []
+    },
+    "U7-pocket": {
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "reason": "unclassified opening on plane 2",
+      "issues": [],
+      "volume": null,
+      "profiles": []
+    }
+  }
+}
