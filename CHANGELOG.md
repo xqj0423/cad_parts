@@ -1,22 +1,12 @@
 # Changes
 
-## 0.2.0 (unreleased)
+## 0.2.0 · 2026-12-26
 
-- Reconstruct adjacent planar boundaries and check STEP load and transfer failures.
-- Sum nominal depths in decimal, reserve same-side matches first and verify every stage center.
-- Report stage drift and separate volume contributions in the local benchmark. See [recheck](docs/recheck-v2.md).
-
-- Inspect Z bores, verify versioned drawings, and explain reports on stderr.
-- Add split-wall, blind, counterbore and stepped geometry cases, serial CLI diagnostics and mixed batch coverage.
-- Preserve the unversioned plate contract. See [migration](docs/holes-v2.md) and [local results](docs/acceptance-v2.md).
-
-## 0.1.1 · 2026-12-26
-
-- Added PyPI packaging metadata (`[project.urls]`, `classifiers`, `keywords`, PEP 639 `license-files`) and a two-job OIDC Trusted Publishing workflow (`.github/workflows/publish.yml`) with pinned GitHub Action commit SHAs.
-- Pinned GitHub Actions in `.github/workflows/ci.yml` to immutable commit SHAs.
-- Recorded independent second-exporter verification for FreeCAD 26.3.0 and build123d 0.15.0 in `docs/verification.md`, `docs/cross-exporter-verification.json`, and `ROADMAP.md`.
-- Updated `README.md` with PyPI installation instructions, sample-separation guidance, and PyPI-safe absolute image/document URLs.
-- Added a package/module version parity test (`tests/test_version.py`).
+- Inspect Z-axis bores (`cadparts inspect`), verify versioned drawings (`schema_version = 2`), and explain reports on stderr (`--explain`).
+- Added split-wall, flat-bottom blind, counterbore, and stepped hole coverage, serial CLI diagnostics, and mixed batch support while preserving the unversioned v0.1 plate contract. See [migration](docs/holes-v2.md), [local results](docs/acceptance-v2.md), and [recheck](docs/recheck-v2.md).
+- Reconstruct adjacent planar boundaries, reject reported STEP load/transfer failures, sum nominal depths in decimal, reserve same-side matches first, and verify every stage center.
+- Added PyPI packaging metadata (`[project.urls]`, `classifiers`, `keywords`, PEP 639 `license-files`), a two-job OIDC Trusted Publishing workflow (`.github/workflows/publish.yml`) with pinned GitHub Action commit SHAs, and a package/module version parity test (`tests/test_version.py`).
+- Pinned GitHub Actions in `.github/workflows/ci.yml` to immutable commit SHAs and recorded independent second-exporter verification for FreeCAD 26.3.0 and build123d 0.15.0 in `docs/verification.md` and `docs/cross-exporter-verification.json`.
 
 ## 0.1.0 · 2026-12-26
 

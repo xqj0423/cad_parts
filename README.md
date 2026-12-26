@@ -23,11 +23,11 @@ cadparts verify examples/v2/C1.step --spec examples/v2/C1.json --explain
 cadparts verify-batch examples/v2
 ```
 
-The v2 contract covers a single valid solid with planar openings and Z-axis through, flat-bottom blind, counterbored and stepped holes. Use mm in the imported frame. The opening normal points outwards. List diameter and incremental axial depth from entry to exit or floor. A two-stage through hole starts at the larger end. Other through holes start at +Z. Position limits apply to radial XY at every stage and separately to absolute entry Z. The reader rejects reported STEP load and transfer failures. See [review regressions](docs/recheck-v2.md). Diameter, stage and total depth use inclusive bilateral tolerances. Direction is checked in degrees. Optional volume requires a tolerance. Ambiguity, cones and unsupported surfaces require review. JSON goes to stdout, optional summaries to stderr.
+The v2 contract covers a single valid solid with planar openings and Z-axis through, flat-bottom blind, counterbored and stepped holes. Use mm in the imported frame. The opening normal points outwards. List diameter and incremental axial depth from entry to exit or floor. A two-stage through hole starts at the larger end. Other through holes start at +Z. Position limits apply to radial XY at every stage and separately to absolute entry Z. The reader rejects reported STEP load and transfer failures. See [review regressions](https://github.com/xqj0423/cad_parts/blob/main/docs/recheck-v2.md). Diameter, stage and total depth use inclusive bilateral tolerances. Direction is checked in degrees. Optional volume requires a tolerance. Ambiguity, cones and unsupported surfaces require review. JSON goes to stdout, optional summaries to stderr.
 
 以上三条命令依次提取孔、核对独立图样、批量验收，示例均应返回 0。C1 为 Ø12 深 4、余下 Ø6 长 16 的柱形沉孔。其他示例含平底盲孔、三级阶梯孔和分割通孔。`--explain` 可配合 stdout 重定向使用。无版本号清单保留原有通孔规则。下文旧版示例及容差下限只适用于无版本号清单。
 
-[算法、规格、公差与迁移](docs/holes-v2.md) · [修复后验收](docs/recheck-v2.md) · [初版基线与复现](docs/acceptance-v2.md) · [学习指南与五道练习](docs/learn-holes.md)
+[算法、规格、公差与迁移](https://github.com/xqj0423/cad_parts/blob/main/docs/holes-v2.md) · [修复后验收](https://github.com/xqj0423/cad_parts/blob/main/docs/recheck-v2.md) · [初版基线与复现](https://github.com/xqj0423/cad_parts/blob/main/docs/acceptance-v2.md) · [学习指南与五道练习](https://github.com/xqj0423/cad_parts/blob/main/docs/learn-holes.md)
 
 
 ## Legacy contract / Install and run the control pair
