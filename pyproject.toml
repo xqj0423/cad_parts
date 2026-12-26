@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cadparts-witness"
+version = "0.1.0"
+description = "Generate mechanical parts and verify Z-through bores in STEP plates"
+requires-python = ">=3.12"
+dependencies = ["build123d>=0.15,<0.16", "ezdxf>=1.3,<2"]
+license = "MIT"
+readme = "README.md"
+
+[project.scripts]
+cadparts = "cadparts.cli:main"
+
+[tool.setuptools]
+packages = ["cadparts"]

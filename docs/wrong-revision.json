@@ -1,0 +1,76 @@
+{
+  "status": "fail",
+  "measured": {
+    "solids": 1,
+    "valid": true,
+    "volume_mm3": 76858.40734641023,
+    "holes": [
+      {
+        "x": 15.0,
+        "y": 15.0,
+        "diameter": 10.000000000000002
+      },
+      {
+        "x": 40.0,
+        "y": 45.0,
+        "diameter": 9.999999999999995
+      },
+      {
+        "x": 45.0,
+        "y": 15.0,
+        "diameter": 10.000000000000009
+      },
+      {
+        "x": 82.0,
+        "y": 15.0,
+        "diameter": 10.000000000000009
+      }
+    ]
+  },
+  "effective_tolerances": {
+    "position_tolerance_mm": 0.01,
+    "diameter_tolerance_mm": 0.01,
+    "volume_tolerance_mm3": 0.001
+  },
+  "volume_delta_mm3": 4.641023e-05,
+  "matches": [
+    {
+      "expected_index": 0,
+      "measured_index": 0,
+      "offset_mm": 0.0,
+      "diameter_delta_mm": 2e-15
+    },
+    {
+      "expected_index": 1,
+      "measured_index": 1,
+      "offset_mm": 0.0,
+      "diameter_delta_mm": -5e-15
+    },
+    {
+      "expected_index": 2,
+      "measured_index": 2,
+      "offset_mm": 0.0,
+      "diameter_delta_mm": 9e-15
+    }
+  ],
+  "issues": [
+    {
+      "kind": "missing",
+      "expected_index": 3,
+      "expected": {
+        "x": 75.0,
+        "y": 15.0,
+        "diameter": 10
+      }
+    },
+    {
+      "kind": "extra",
+      "measured_index": 3,
+      "measured": {
+        "x": 82.0,
+        "y": 15.0,
+        "diameter": 10.000000000000009
+      }
+    }
+  ]
+}

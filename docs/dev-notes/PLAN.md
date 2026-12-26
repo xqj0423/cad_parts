@@ -3,7 +3,7 @@
 owner: Codex 助手 · 写于 2026-11-10 16:01（北京时间） · 依据：用户 15:56 选定 build123d 项目，16:00 要求「多搞点，300m 的 token 要完成」
 
 ## 总规则（每个阶段都适用）
-- 只在 /workspace/team/机械工具/cad_parts/ 内改文件；用 .venv/bin/python 和 .venv/bin/python -m pytest；不 pip install、不联网、不 git push。
+- 只在 ./ 内改文件；用 .venv/bin/python 和 .venv/bin/python -m pytest；不 pip install、不联网、不 git push。
 - 不碰 bolt_calc、gear_calc、shaft_calc、key_calc 等其他项目（只读可以），不改任何 paper*.md。
 - 每个零件：参数在入口校验一次；CLI 子命令；导出 STEP（可选 STL）；测试用手算公式核对体积（或质量、包围盒），并检查 STEP 能重新导入。
 - 尺寸都是用户输入的示例，不声称符合某国标，除非注明出处。

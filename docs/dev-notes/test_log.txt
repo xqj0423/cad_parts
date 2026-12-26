@@ -69,7 +69,7 @@ $ .venv/bin/python -m pytest -q
 78 passed in 61.23s
 
 ==== 阶段13 shaft_calc 衔接（补做，用户批准） | 2026-11-12 08:21 ====
-只读解析 /workspace/team/机械工具/shaft_calc/examples/results.md（未改 shaft_calc 任何文件）：
+只读解析 ../shaft_calc/examples/results.md（未改 shaft_calc 任何文件）：
 按「## 实例」分节，每节取首个 d=…mm 与首个 l=/L=…mm 配成一轴段；
 实例4/5/6 → (Φ40×500)+(Φ30×400)+(Φ40×400)，实例2（只有 d）跳过。
 新增 cadparts/shaft_import.py + from-shaft-calc 子命令；测试 5 个

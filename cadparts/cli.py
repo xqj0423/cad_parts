@@ -19,6 +19,7 @@ PART_MODULES = [
     "drawing",
     "batch",
     "shaft_import",
+    "verify",
 ]
 
 
@@ -40,8 +41,7 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        args.func(args)
+        return args.func(args) or 0
     except ValueError as e:
         print(f"参数错误：{e}", file=sys.stderr)
         return 1
-    return 0
