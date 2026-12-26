@@ -131,6 +131,13 @@ def associate(expected, actual, tol):
     return pairs, distances
 
 
+def _finite_patch_angle(value):
+    # Avoid coercing booleans, numeric strings or high-precision decimals to float.
+    if isinstance(value, Decimal):
+        return value.is_finite()
+    return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
 def compare(actual, spec):
 
     validate(spec)
@@ -246,8 +253,14 @@ def compare(actual, spec):
                 value = a[k]
                 if k == "angle_deg":
                     angles = a.get("patch_angles_deg")
-                    if not angles or len(angles) != len(a["stages"][0]["faces"]):
+                    if (
+                        not isinstance(angles, (list, tuple))
+                        or not angles
+                        or len(angles) != len(a["stages"][0]["faces"])
+                    ):
                         raise Unsupported("incomplete countersink angle evidence")
+                    if not all(_finite_patch_angle(angle) for angle in angles):
+                        raise Unsupported("invalid countersink angle evidence")
                     nominal = Decimal(str(e[k]))
                     # Equal absolute deviations select the larger angle.
                     value = max(

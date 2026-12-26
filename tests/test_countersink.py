@@ -1,5 +1,6 @@
 import json
 import math
+from decimal import Decimal
 
 import pytest
 from build123d import Axis, Box, Cone, Cylinder, GeomType, Pos, Rot, export_step, fillet
@@ -264,6 +265,79 @@ def test_unverified_dimension(tmp_path, capsys, missing, angle, depth):
 
 def test_missing_patch_evidence():
     actual = v.extract(part(split=True))
-    actual["holes"][0]["patch_angles_deg"].pop()
+    del actual["holes"][0]["patch_angles_deg"]
     with pytest.raises(v.Unsupported, match="incomplete countersink angle"):
         v.compare(actual, drawing())
+
+
+@pytest.fixture(scope="module")
+def split_measurement():
+    return v.extract(part(split=True))
+
+
+def with_angles(measurement, angles):
+    (hole,) = measurement["holes"]
+    return {**measurement, "holes": [{**hole, "patch_angles_deg": angles}]}
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        None,
+        "",
+        "90.1",
+        True,
+        False,
+        math.nan,
+        math.inf,
+        -math.inf,
+        Decimal("NaN"),
+        Decimal("sNaN"),
+        Decimal("Infinity"),
+        Decimal("-Infinity"),
+    ],
+)
+def test_invalid_patch_angle(split_measurement, bad):
+    actual = with_angles(split_measurement, [90, bad])
+    with pytest.raises(v.Unsupported, match="countersink angle evidence"):
+        v.compare(actual, drawing())
+
+
+@pytest.mark.parametrize("angles", [None, [], [90], [90, 90, 90]])
+def test_incomplete_patch_angles(split_measurement, angles):
+    with pytest.raises(v.Unsupported, match="incomplete countersink angle"):
+        v.compare(with_angles(split_measurement, angles), drawing())
+
+
+@pytest.mark.parametrize(
+    "angles",
+    [
+        [90, 90.0],
+        [89.9, Decimal("90.1")],
+        [Decimal("89.9"), 90],
+    ],
+)
+def test_finite_patch_angles(split_measurement, angles):
+    report = v.compare(with_angles(split_measurement, angles), drawing())
+    assert report["status"] == "pass"
+    assert report["warnings"] == []
+
+
+def test_mixed_warnings(split_measurement, capsys):
+    spec = drawing()
+    spec["position_tolerance_mm"] = 1e-7
+    del spec["holes"][0]["angle_deg"]
+    assert v.emit(v.compare(split_measurement, spec), True) == 0
+    captured = capsys.readouterr()
+    text, detail = json.loads(captured.out)["warnings"]
+    assert (
+        text
+        == "position tolerance below topology join threshold; verify source precision"
+    )
+    assert detail["code"] == "unverified_dimension"
+    assert detail["field"] == "angle_deg"
+    assert f"WARNING {text}" in captured.err
+    assert (
+        "WARNING countersink #0 angle_deg not verified (omitted from spec)"
+        in captured.err
+    )

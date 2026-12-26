@@ -47,9 +47,38 @@
 - `angle_deg` 是大于 0° 且小于 180° 的全角，`outer_diameter_mm` 必须大于底孔直径。两项至少指定一项，均指定时分别核验。未列出的量只测量，不反推标称值。全角与开口方向分别使用 `angle_tolerance_deg`，两个直径使用 `diameter_tolerance_mm`。两段深度及其总和分别使用 `depth_tolerance_mm`。各项均含边界。
 - `inspect` 在孔对象中给出 `angle_deg`、`outer_diameter_mm`、`cone_depth_mm`、`pilot_diameter_mm`。输出首段 diameter 为口径，交界高度取首段的 z_min（+Z）或 z_max（-Z）。同口径改为 120° 时，锥深约 2.886751 mm，圆柱长约 13.113249 mm。按上例核验将报告 angle_deg 偏大 30° 和两项 stage_depth 超差，总深仍为 16 mm。
 - `patch_angles_deg` 按升序保留每个解析锥面分片的全角，重复值也保留。孔级 `angle_deg` 显示最大角。图样指定全角时，逐片按十进制标称值计算偏差，绝对偏差最大的一片决定验收结果。若并列取较大角。超差时 `issues` 中的 `actual` 和带符号的 `deviation` 对应该片，因此负向超差时该片可能是最小角。归并时所有分片的有符号斜率须同向，最大值与最小值之差须小于 1e-9，否则拒判。
-- 对已配对的锥形沉孔，仅指定口径或仅指定全角时，`warnings` 中增加对象，`code` 为 `unverified_dimension`，`feature` 为 `countersink`，`field` 为未核验的 `angle_deg` 或 `outer_diameter_mm`。用 `expected_index` 和 `measured_index` 定位孔。该警告不改变验收结果，`--explain` 同步提示。原有位置精度警告仍为字符串。
 
 **开口与净空边界。** 仅验证局部沉孔几何。开口探针在端面外沿轴线偏移 1e-5 mm 处检查单点。通过不保证孔口外侧无遮挡，也不保证螺钉可实际穿入。轴向净空检查不在本版合同内。
+
+### 核验报告中的 warnings
+
+输入规格仍为 v2（`"version": 2`）。完成 v2 比较后，报告的 `warnings` 是联合类型数组，无警告时为 `[]`。原有文本警告以字符串表示，也可与结构化警告对象混合出现。严格按 `string[]` 解析的下游程序需适配，逐项区分字符串和对象。
+
+对已配对的锥形沉孔，仅指定口径或仅指定全角时，`code` 为 `unverified_dimension`，`feature` 为 `countersink`，`field` 标明未核验的 `angle_deg` 或 `outer_diameter_mm`。`expected_index` 和 `measured_index` 分别是规格和实测孔的零基索引。警告不改变判定或退出码。
+
+例如，位置公差为 1e-7 mm 且首个沉孔仅指定口径时，报告可包含以下片段。
+
+```json
+{
+  "warnings": [
+    "position tolerance below topology join threshold; verify source precision",
+    {
+      "code": "unverified_dimension",
+      "feature": "countersink",
+      "expected_index": 0,
+      "measured_index": 0,
+      "field": "angle_deg"
+    }
+  ]
+}
+```
+
+`--explain` 在 stderr 按顺序输出两条提示，stdout 保留 JSON。
+
+```text
+WARNING position tolerance below topology join threshold; verify source precision
+WARNING countersink #0 angle_deg not verified (omitted from spec)
+```
 
 ## 几何判据
 
