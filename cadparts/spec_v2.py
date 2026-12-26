@@ -3,6 +3,7 @@
 import math
 from decimal import Decimal
 
+from . import outline
 from .contract import MAX_HOLES, _delta, _keys, _number, effective_tolerances
 from .holes import JOIN, Unsupported
 
@@ -17,6 +18,10 @@ TOLS = (
 def validate(spec):
 
     fields = ["version", "frame", "units", "holes", *TOLS]
+    if "outline" in spec:
+        fields.extend(["outline", "outline_tolerance_mm"])
+        outline.validate(spec["outline"])
+        _number(spec.get("outline_tolerance_mm"), "outline_tolerance_mm", positive=True)
     if "volume_mm3" in spec:
         fields.extend(["volume_mm3", "volume_tolerance_mm3"])
         for k in fields[-2:]:
@@ -213,8 +218,24 @@ def compare(actual, spec):
                 )
             for k, t in zip(("diameter", "depth"), TOLS[1:3]):
                 check("stage_" + k, s[k], r[k], tol[t], i=i, j=j, stage=n)
+    outline_status = "not_verified"
+    outline_check = None
+    if "outline" in spec:
+        measured = actual.get("outline", {})
+        if "profiles" not in measured:
+            raise Unsupported(measured.get("reason", "outline not measured"))
+        limit = tol["outline_tolerance_mm"]
+        outline_check = outline.compare(spec["outline"], measured, limit)
+        deviation = outline_check["deviation"]
+        if deviation is None or deviation > limit:
+            issues.append(outline_check)
+            outline_status = "fail"
+        else:
+            outline_status = "pass"
     return dict(
         status="fail" if issues else "pass",
+        outline_status=outline_status,
+        outline_check=outline_check,
         measured=actual,
         effective_tolerances=tol,
         warnings=[

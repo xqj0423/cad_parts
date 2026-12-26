@@ -9,6 +9,7 @@ from nanocct.BRepClass3d import BRepClass3d_SolidClassifier
 from nanocct.gp import gp_Pnt
 from nanocct.TopAbs import TopAbs_IN, TopAbs_OUT
 
+from . import outline as boundary
 from .contract import MAX_HOLES, _delta
 
 JOIN = 1e-6
@@ -188,6 +189,7 @@ def collect(solid, probe):
 def endpoints(planes, convex, walls, probe):
     owner = {edge: i for i, w in enumerate(walls) for edge in w.edges}
     ends = {}
+    caps = []
     for face_id, z, normal, outline, holes, ids in planar_regions(planes):
 
         def ring(wire, face_id=face_id, z=z):
@@ -213,6 +215,7 @@ def endpoints(planes, convex, walls, probe):
         outer = ring(outline)
         rims = [ring(wire) for wire in holes]
         if outer is None:
+            caps.append((z, normal, outline, ids))
             for wire, key in zip(holes, rims):
                 if key is None:
                     require(
@@ -248,7 +251,7 @@ def endpoints(planes, convex, walls, probe):
             ends[outer] = ("join", ids, j)
             ends[rims[0]] = ("join", ids, i)
     require(len(ends) == 2 * len(walls), "missing planar end or interrupted cylinder")
-    return ends
+    return ends, caps
 
 
 def extract(model):
@@ -271,7 +274,7 @@ def extract(model):
         )
 
     planes, convex, walls = collect(solid, probe)
-    ends = endpoints(planes, convex, walls, probe)
+    ends, caps = endpoints(planes, convex, walls, probe)
     result = []
     seen = set()
     for (start, side), (tag, _, _) in ends.items():
@@ -357,5 +360,6 @@ def extract(model):
         solids=1,
         valid=True,
         volume_mm3=volume,
+        outline=boundary.measure(caps, JOIN),
         holes=sorted(result, key=lambda h: (h["x"], h["y"], h["z"])),
     )

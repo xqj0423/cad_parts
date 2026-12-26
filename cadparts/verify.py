@@ -233,6 +233,7 @@ def compare(actual, spec):
         issues.append(dict(kind="extra", measured_index=j, measured=actual["holes"][j]))
     return dict(
         status="fail" if issues else "pass",
+        outline_status="not_verified",
         measured=actual,
         effective_tolerances=tol,
         volume_delta_mm3=delta,
@@ -290,6 +291,7 @@ def verify(path, spec):
             status="fail",
             reason=str(exc),
             issues=[dict(kind="axis_mismatch")],
+            outline_status="not_verified",
             effective_tolerances=effective_tolerances(spec),
         )
 
@@ -319,7 +321,11 @@ def check_file(step, spec):
     data = None
     try:
         if spec is None:
-            return dict(status="pass", measured=extract(load_step(step)))
+            return dict(
+                status="pass",
+                outline_status="not_verified",
+                measured=extract(load_step(step)),
+            )
         data = read_spec(spec)
         report = verify(step, data)
     except Unsupported as exc:
@@ -332,6 +338,12 @@ def check_file(step, spec):
         report = dict(status="error", reason="geometry kernel failed")
     if data is not None:
         report["effective_tolerances"] = effective_tolerances(data)
+    report.setdefault(
+        "outline_status",
+        "unsupported"
+        if data is not None and "outline" in data and report["status"] == "unsupported"
+        else "not_verified",
+    )
     return report
 
 
@@ -340,6 +352,8 @@ EXIT = {"pass": 0, "fail": 1, "error": 2, "unsupported": 3}
 
 def explain(report):
     print(report["status"].upper(), report.get("reason", ""), file=sys.stderr)
+    if "outline_status" in report:
+        print("XY outline", report["outline_status"], file=sys.stderr)
     for warning in report.get("warnings", []):
         print("WARNING", warning, file=sys.stderr)
     for stem, r in report.get("results", {}).items():
@@ -359,6 +373,22 @@ def explain(report):
             print(issue, file=sys.stderr)
             continue
         delta = issue["deviation"]
+        if issue["feature"] == "outline":
+            if delta is None:
+
+                def describe(profile):
+                    if profile["type"] == "circle":
+                        return "circle"
+                    return f"polygon ({len(profile['vertices'])} corners)"
+
+                detail = f"expected={describe(issue['expected'])} actual={describe(issue['actual'])}"
+            else:
+                detail = f"deviation={delta:g} mm limit={issue['tolerance']:g} mm at {issue['location']}"
+            print(
+                f"FAIL outline {issue['kind']} {detail} faces={issue['faces']} ({issue['basis']})",
+                file=sys.stderr,
+            )
+            continue
         print(
             f"FAIL {issue['feature']} #{issue['measured_index']} {issue['kind']} stage={issue['stage']} "
             f"expected={issue['expected']} actual={issue['actual']} "
