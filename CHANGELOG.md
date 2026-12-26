@@ -1,6 +1,6 @@
 # Changes
 
-## 0.1.0 (unreleased)
+## 0.1.0 · 2026-12-26
 
 - Merge coaxial wall intervals before checking plate thickness. Report effective tolerance floors and distinguish offset, blind and stepped segments.
 - Added the cadparts entry point and the verify and verify-batch commands.
