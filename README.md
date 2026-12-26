@@ -8,6 +8,8 @@ Two real SOLIDWORKS plates have the same volume. One through hole moved 7 mm. Th
 
 The repository is **cad_parts**. The Python distribution is `cadparts-witness` (wheel prefix `cadparts_witness`), with import name and CLI `cadparts`. The four [CC0 1.0 controls](examples/witness/README.md) are SOLIDWORKS 2026 SP03.2 STEP AP214 exports from Dutchman #1975. Code is MIT licensed.
 
+[BRep Witness Benchmark](https://github.com/xqj0423/brep-witness-bench) uses STEP Witness as a baseline for plate checks and reports which cases fall outside its scope.
+
 **Prefer `cadparts verify-batch` for multiple files.** A fresh Python process loads the CAD kernel and dependencies each time. A [local wheel benchmark](docs/verification.md) measured about 6 seconds for one file under load, mostly startup. Batch mode pays that cost once. GitHub Actions is configured for Linux on Python 3.12 and 3.13. This candidate has not run on remote CI.
 
 ## Run the control pair
