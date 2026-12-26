@@ -2,32 +2,43 @@
 
 Check the holes in a STEP plate against independent design requirements. Runs locally with Python and Open CASCADE via build123d. No SOLIDWORKS installation, AI model or network service is needed after installation.
 
-![Verification output for an equal-volume hole displacement](docs/witness.png)
+![Verification output for an equal-volume hole displacement](https://raw.githubusercontent.com/xqj0423/cad_parts/main/docs/witness.png)
 
 Two real SOLIDWORKS plates have the same volume. One through hole moved 7 mm. The volume check passes on both. The hole check identifies a missing center at (75, 15) and an extra one at (82, 15).
 
-The repository is **cad_parts**. The Python distribution is `cadparts-witness` (wheel prefix `cadparts_witness`), with import name and CLI `cadparts`. The four [CC0 1.0 controls](examples/witness/README.md) are SOLIDWORKS 2026 SP03.2 STEP AP214 exports from Dutchman #1975. Code is MIT licensed.
+The repository is **cad_parts**. The Python distribution is `cadparts-witness` (wheel prefix `cadparts_witness`), with import name and CLI `cadparts`. The four [CC0 1.0 controls](https://github.com/xqj0423/cad_parts/blob/main/examples/witness/README.md) are SOLIDWORKS 2026 SP03.2 STEP AP214 exports from Dutchman #1975. Code is MIT licensed.
 
 [BRep Witness Benchmark](https://github.com/xqj0423/brep-witness-bench) uses STEP Witness as a baseline for plate checks and reports which cases fall outside its scope.
 
-**Prefer `cadparts verify-batch` for multiple files.** A fresh Python process loads the CAD kernel and dependencies each time. A [local wheel benchmark](docs/verification.md) measured about 6 seconds for one file under load, mostly startup. Batch mode pays that cost once. GitHub Actions runs on Linux with Python 3.12 and 3.13 and has passed remote CI.
+**Prefer `cadparts verify-batch` for multiple files.** A fresh Python process loads the CAD kernel and dependencies each time. A [local wheel benchmark](https://github.com/xqj0423/cad_parts/blob/main/docs/verification.md) measured about 6 seconds for one file under load, mostly startup. Batch mode pays that cost once. GitHub Actions runs on Linux with Python 3.12 and 3.13 and has passed remote CI.
 
-## Run the control pair
+## Install and run the control pair
 
-Use Python 3.12 or 3.13 in a virtual environment. Run these commands from the cloned repository root.
+Use Python 3.12 or 3.13 in a virtual environment.
+
+Install the CLI and Python package from PyPI:
 
 ```sh
+python -m pip install cadparts-witness
+cadparts --help
+```
+
+The PyPI distribution ships the `cadparts` package and CLI only. To run the four CC0 control STEP files (`examples/witness/`), clone the repository or download the fixtures from GitHub, then run from the repository root:
+
+```sh
+git clone https://github.com/xqj0423/cad_parts.git
+cd cad_parts
 python -m pip install .
 cadparts verify examples/witness/A.step --spec examples/witness/A.json
 cadparts verify examples/witness/B1.step --spec examples/witness/A.json
 cadparts verify-batch examples/witness
 ```
 
-For the three cadparts commands, expect exit codes 0, 1 and 0. The second command deliberately checks the wrong revision. The batch uses each file's own spec. Save reports outside the input folder. [Actual failure report](docs/wrong-revision.json) · [Fixture origins](examples/witness/README.md) · [Existing mechanical part generators](docs/generators.md)
+For the three cadparts commands, expect exit codes 0, 1 and 0. The second command deliberately checks the wrong revision. The batch uses each file's own spec. Save reports outside the input folder. [Actual failure report](https://github.com/xqj0423/cad_parts/blob/main/docs/wrong-revision.json) · [Fixture origins](https://github.com/xqj0423/cad_parts/blob/main/examples/witness/README.md) · [Existing mechanical part generators](https://github.com/xqj0423/cad_parts/blob/main/docs/generators.md)
 
 ## Your own file
 
-Copy [A.json](examples/witness/A.json). Set the target volume, absolute tolerances and all nominal through holes in the imported part's XY frame. Use millimeters, including for diameter. Every entry is required. Use original design data or an independent measurement for expectations. Export includes no automatic alignment or best fit.
+Copy [A.json](https://github.com/xqj0423/cad_parts/blob/main/examples/witness/A.json). Set the target volume, absolute tolerances and all nominal through holes in the imported part's XY frame. Use millimeters, including for diameter. Every entry is required. Use original design data or an independent measurement for expectations. Export includes no automatic alignment or best fit.
 
 | Exit | JSON status | Meaning |
 |---|---|---|
@@ -60,6 +71,6 @@ Each file report with a valid spec includes the applied values, including in bat
 
 有效容差取用户设定值与数值下限的较大者，等于容差时通过。孔位和直径下限为 1e-10 mm，体积下限为 1e-9 mm³。清单有效时，每件 JSON 报告的 effective_tolerances 给出实际值。轴向相接和周向分割的圆柱面可合并，薄隔板、阶梯孔返回 unsupported，相交但轴线错位的对钻孔返回 fail。
 
-多件推荐 verify-batch，单件新进程在有并发负载时曾测得约 6 秒，主要耗时在 Python 与 CAD 内核启动。GitHub Actions 已在 Linux（Python 3.12 / 3.13）远端运行并通过。安装后执行上方三条 cadparts 命令。第二条故意用 A 的验收清单检查 B1，退出码 1 表示抓到了错孔。第三条用各自配套的 JSON 回读四件SOLIDWORKS 模型的导出文件。清单应来自设计值或独立测量。仅支持单实体、平行于 Z 轴的圆形通孔。报告中的缺孔和多孔只描述坐标差异，不推断加工原因。
+多件推荐 verify-batch，单件新进程在有并发负载时曾测得约 6 秒，主要耗时在 Python 与 CAD 内核启动。GitHub Actions 已在 Linux（Python 3.12 / 3.13）远端运行并通过。可直接通过 `python -m pip install cadparts-witness` 安装包与 `cadparts` 命令；如需复现四件 CC0 对照 STEP 文件（`examples/witness/`），请克隆 GitHub 仓库后在根目录执行上方三条 `cadparts` 命令。第二条故意用 A 的验收清单检查 B1，退出码 1 表示抓到了错孔。第三条用各自配套的 JSON 回读四件 SOLIDWORKS 模型的导出文件。清单应来自设计值或独立测量。仅支持单实体、平行于 Z 轴的圆形通孔。报告中的缺孔和多孔只描述坐标差异，不推断加工原因。
 
-[Local measurements](docs/verification.md) · [Testing and contributions](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [MIT](LICENSE)
+[Local measurements](https://github.com/xqj0423/cad_parts/blob/main/docs/verification.md) · [Testing and contributions](https://github.com/xqj0423/cad_parts/blob/main/CONTRIBUTING.md) · [Roadmap](https://github.com/xqj0423/cad_parts/blob/main/ROADMAP.md) · [Changes](https://github.com/xqj0423/cad_parts/blob/main/CHANGELOG.md) · [MIT](https://github.com/xqj0423/cad_parts/blob/main/LICENSE)

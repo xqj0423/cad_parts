@@ -4,12 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cadparts-witness"
-version = "0.1.0"
+version = "0.1.1"
 description = "Generate mechanical parts and verify Z-through bores in STEP plates"
 requires-python = ">=3.12"
 dependencies = ["build123d>=0.15,<0.16", "ezdxf>=1.3,<2"]
 license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
+authors = [{ name = "xqj0423" }]
+keywords = ["cad", "step", "brep", "build123d", "opencascade", "geometry-verification", "metrology"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Manufacturing",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Homepage = "https://github.com/xqj0423/cad_parts"
+Repository = "https://github.com/xqj0423/cad_parts"
+Issues = "https://github.com/xqj0423/cad_parts/issues"
+Changelog = "https://github.com/xqj0423/cad_parts/blob/main/CHANGELOG.md"
+Benchmark = "https://github.com/xqj0423/brep-witness-bench"
 
 [project.scripts]
 cadparts = "cadparts.cli:main"

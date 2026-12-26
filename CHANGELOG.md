@@ -1,5 +1,13 @@
 # Changes
 
+## 0.1.1 · 2026-12-26
+
+- Added PyPI packaging metadata (`[project.urls]`, `classifiers`, `keywords`, PEP 639 `license-files`) and a two-job OIDC Trusted Publishing workflow (`.github/workflows/publish.yml`) with pinned GitHub Action commit SHAs.
+- Pinned GitHub Actions in `.github/workflows/ci.yml` to immutable commit SHAs.
+- Recorded independent second-exporter verification for FreeCAD 26.3.0 and build123d 0.15.0 in `docs/verification.md`, `docs/cross-exporter-verification.json`, and `ROADMAP.md`.
+- Updated `README.md` with PyPI installation instructions, sample-separation guidance, and PyPI-safe absolute image/document URLs.
+- Added a package/module version parity test (`tests/test_version.py`).
+
 ## 0.1.0 · 2026-12-26
 
 - Merge coaxial wall intervals before checking plate thickness. Report effective tolerance floors and distinguish offset, blind and stepped segments.
