@@ -5,7 +5,8 @@
 - [x] SOLIDWORKS STEP exports with independent measured positions
 - [x] Position, diameter, volume, valid solid and ambiguity checks
 - [x] JSON reports, batch mode and process exit codes
-- [ ] Confirm the remote Linux workflow and test a second CAD exporter in the field
+- [x] Confirm the remote Linux workflow on GitHub Actions (Python 3.12 and 3.13)
+- [ ] Test a second CAD exporter in the field
 
 ## Next decisions
 

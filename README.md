@@ -10,7 +10,7 @@ The repository is **cad_parts**. The Python distribution is `cadparts-witness` (
 
 [BRep Witness Benchmark](https://github.com/xqj0423/brep-witness-bench) uses STEP Witness as a baseline for plate checks and reports which cases fall outside its scope.
 
-**Prefer `cadparts verify-batch` for multiple files.** A fresh Python process loads the CAD kernel and dependencies each time. A [local wheel benchmark](docs/verification.md) measured about 6 seconds for one file under load, mostly startup. Batch mode pays that cost once. GitHub Actions is configured for Linux on Python 3.12 and 3.13. This candidate has not run on remote CI.
+**Prefer `cadparts verify-batch` for multiple files.** A fresh Python process loads the CAD kernel and dependencies each time. A [local wheel benchmark](docs/verification.md) measured about 6 seconds for one file under load, mostly startup. Batch mode pays that cost once. GitHub Actions runs on Linux with Python 3.12 and 3.13 and has passed remote CI.
 
 ## Run the control pair
 
@@ -60,6 +60,6 @@ Each file report with a valid spec includes the applied values, including in bat
 
 有效容差取用户设定值与数值下限的较大者，等于容差时通过。孔位和直径下限为 1e-10 mm，体积下限为 1e-9 mm³。清单有效时，每件 JSON 报告的 effective_tolerances 给出实际值。轴向相接和周向分割的圆柱面可合并，薄隔板、阶梯孔返回 unsupported，相交但轴线错位的对钻孔返回 fail。
 
-多件推荐 verify-batch，单件新进程在有并发负载时曾测得约 6 秒，主要耗时在 Python 与 CAD 内核启动。Actions 已配置，本候选版本尚未远端运行。安装后执行上方三条 cadparts 命令。第二条故意用 A 的验收清单检查 B1，退出码 1 表示抓到了错孔。第三条用各自配套的 JSON 回读四件SOLIDWORKS 模型的导出文件。清单应来自设计值或独立测量。仅支持单实体、平行于 Z 轴的圆形通孔。报告中的缺孔和多孔只描述坐标差异，不推断加工原因。
+多件推荐 verify-batch，单件新进程在有并发负载时曾测得约 6 秒，主要耗时在 Python 与 CAD 内核启动。GitHub Actions 已在 Linux（Python 3.12 / 3.13）远端运行并通过。安装后执行上方三条 cadparts 命令。第二条故意用 A 的验收清单检查 B1，退出码 1 表示抓到了错孔。第三条用各自配套的 JSON 回读四件SOLIDWORKS 模型的导出文件。清单应来自设计值或独立测量。仅支持单实体、平行于 Z 轴的圆形通孔。报告中的缺孔和多孔只描述坐标差异，不推断加工原因。
 
 [Local measurements](docs/verification.md) · [Testing and contributions](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [MIT](LICENSE)
