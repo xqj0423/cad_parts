@@ -1,0 +1,25 @@
+{
+  "units": "mm",
+  "frame": "part-xy",
+  "volume_mm3": 77643.8055,
+  "volume_tolerance_mm3": 0.001,
+  "position_tolerance_mm": 0.01,
+  "diameter_tolerance_mm": 0.01,
+  "holes": [
+    {
+      "x": 15.0,
+      "y": 15.0,
+      "diameter": 10
+    },
+    {
+      "x": 40.0,
+      "y": 45.0,
+      "diameter": 10
+    },
+    {
+      "x": 75.0,
+      "y": 15.0,
+      "diameter": 10
+    }
+  ]
+}

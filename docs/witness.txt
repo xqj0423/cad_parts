@@ -1,0 +1,7 @@
+cadparts verify examples/witness/A.step --spec examples/witness/A.json
+PASS    exit 0    4 holes    76858.40735 mm^3
+
+cadparts verify examples/witness/B1.step --spec examples/witness/A.json
+FAIL    exit 1    4 holes    76858.40735 mm^3
+  missing   (75.000, 15.000) mm
+  extra     (82.000, 15.000) mm
