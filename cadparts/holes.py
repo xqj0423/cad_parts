@@ -30,6 +30,10 @@ class Wall:
     hi: float
     faces: list
     edges: set
+    # For a cone, radius denotes the mouth and side points towards it.
+    side: int = 0
+    angles: tuple[float, ...] = ()
+    throat: float | None = None
 
 
 def require(ok, why):
@@ -118,9 +122,105 @@ def planar_regions(planes):
             yield i, face.center().Z, 1 if n.Z > 0 else -1, outer, holes, ids
 
 
+def cone_walls(cones, probe):
+    """Join only connected patches of one analytic frustum."""
+    for ids in components({i: data[3] for i, data in cones.items()}):
+        # Bound the entire spread, independent of face enumeration order.
+        slopes = [cones[i][2] for i in ids]
+        slope, maximum = min(slopes), max(slopes)
+        require(
+            slope * maximum > 0 and maximum - slope < TILT,
+            f"inconsistent cone slopes {ids}",
+        )
+        xy = min(cones[i][1] for i in ids)
+        angles = []
+        side = 1 if slope > 0 else -1
+        edges = set()
+        area = 0
+        rims = []
+        for i in ids:
+            face, center, gradient, boundary_edges = cones[i]
+            require(
+                math.dist(center, xy) <= JOIN,
+                f"inconsistent cone {i}",
+            )
+            edges.update(boundary_edges)
+            area += face.area
+            box = face.bounding_box()
+            cone = face.geom_adaptor().Cone()
+            angles.append(math.degrees(2 * abs(cone.SemiAngle())))
+            for z in (box.min.Z, box.max.Z):
+                r = cone.RefRadius() + gradient * (z - cone.Location().Z())
+                rims.append((z, r))
+        lo, hi = min(rims)[0], max(rims)[0]
+        mouth, throat = (max(rims), min(rims)) if side > 0 else (min(rims), max(rims))
+        outer, inner = mouth[1], throat[1]
+        require(
+            min(inner, hi - lo) > 2 * PROBE
+            and outer - inner > JOIN
+            and all(abs(r - inner - slope * (z - throat[0])) <= JOIN for z, r in rims)
+            and math.isclose(
+                area,
+                math.pi * (outer + inner) * math.hypot(hi - lo, outer - inner),
+                rel_tol=1e-7,
+                abs_tol=1e-8,
+            ),
+            f"partial or degenerate cone {ids}",
+        )
+        probe(*xy, (lo + hi) / 2, False, f"blocked cone {ids}")
+        yield Wall(
+            xy,
+            outer,
+            lo,
+            hi,
+            ids,
+            edges,
+            side,
+            tuple(sorted(angles)),
+            inner,
+        )
+
+
+def connect_cones(walls, ends, owner, probe):
+    """A cone must run directly from an open planar rim to one cylinder."""
+    for i, cone in enumerate(walls):
+        if not cone.side:
+            continue
+        side = cone.side
+        require(
+            ends.get((i, side), (None,))[0] == "open" and (i, -side) not in ends,
+            f"expected open countersink {i}",
+        )
+        shared = {edge for edge in cone.edges if owner[edge] != i}
+        adjacent = {owner[edge] for edge in shared}
+        require(len(adjacent) == 1, f"missing or ambiguous pilot {i}")
+        j = adjacent.pop()
+        pilot = walls[j]
+        z = cone.lo if side > 0 else cone.hi
+        require(
+            not pilot.side
+            and (j, side) not in ends
+            and math.dist(cone.xy, pilot.xy) <= JOIN
+            and abs(cone.throat - pilot.radius) <= JOIN
+            and abs(z - (pilot.hi if side > 0 else pilot.lo)) <= JOIN
+            and all(
+                e.geom_type == GeomType.CIRCLE
+                and abs(e.radius - pilot.radius) <= JOIN
+                and math.dist(tuple(e.arc_center), (*pilot.xy, z)) <= JOIN
+                for e in shared
+            )
+            and abs(sum(e.length for e in shared) - math.tau * pilot.radius) <= JOIN,
+            f"incomplete countersink junction {i}",
+        )
+        probe(*cone.xy, z, False, f"blocked junction {i}")
+        ends[i, -side] = ("join", pilot.faces, j)
+        ends[j, side] = ("join", cone.faces, i)
+
+
 def collect(solid, probe):
     planes = {}
     inner = {}
+    cones = {}
     convex = set()
     for i, f in enumerate(solid.faces()):
         n = f.normal_at()
@@ -131,17 +231,26 @@ def collect(solid, probe):
             planes[i] = (f, n)
             continue
         require(
-            f.geom_type == GeomType.CYLINDER,
+            f.geom_type in (GeomType.CYLINDER, GeomType.CONE),
             f"unsupported surface {i}: {f.geom_type.name}",
         )
-        axis = f.axis_of_rotation
-        require(
-            axis and math.hypot(axis.direction.X, axis.direction.Y) < TILT,
-            f"non-Z cylinder {i}",
-        )
-        x, y = axis.position.X, axis.position.Y
-        r = f.radius
         p = f.center()
+        if f.geom_type == GeomType.CONE:
+            cone = f.geom_adaptor().Cone()
+            direction = cone.Axis().Direction()
+            require(math.hypot(direction.X(), direction.Y()) < TILT, f"non-Z cone {i}")
+            x, y = cone.Location().X(), cone.Location().Y()
+            slope = math.tan(cone.SemiAngle()) * direction.Z()
+            r = math.hypot(p.X - x, p.Y - y)
+            require(r > PROBE, f"degenerate cone {i}")
+        else:
+            axis = f.axis_of_rotation
+            require(
+                axis and math.hypot(axis.direction.X, axis.direction.Y) < TILT,
+                f"non-Z cylinder {i}",
+            )
+            x, y = axis.position.X, axis.position.Y
+            r = f.radius
         u, v = (p.X - x) / r, (p.Y - y) / r
         inward = u * n.X + v * n.Y < 0
         for sign in (-1, 1):
@@ -153,7 +262,10 @@ def collect(solid, probe):
                 material,
                 f"wall {i}",
             )
-        if inward:
+        if f.geom_type == GeomType.CONE:
+            require(inward, f"external cone {i}")
+            cones[i] = (f, (x, y), slope, set(f.edges()))
+        elif inward:
             inner[i] = (f, (x, y), r, set(f.edges()))
         else:
             convex.update(f.edges())
@@ -183,11 +295,16 @@ def collect(solid, probe):
         )
         probe(*xy, (lo + hi) / 2, False, f"blocked center {ids}")
         walls.append(Wall(xy, r, lo, hi, ids, edges))
+    walls.extend(cone_walls(cones, probe))
     return planes, convex, walls
 
 
 def endpoints(planes, convex, walls, probe):
-    owner = {edge: i for i, w in enumerate(walls) for edge in w.edges}
+    # At the shared throat, retain the cylindrical owner (collected first).
+    owner = {}
+    for i, wall in enumerate(walls):
+        for edge in wall.edges:
+            owner.setdefault(edge, i)
     ends = {}
     caps = []
     for face_id, z, normal, outline, holes, ids in planar_regions(planes):
@@ -250,6 +367,7 @@ def endpoints(planes, convex, walls, probe):
             probe(*w.xy, z, False, f"shoulder {face_id}")
             ends[outer] = ("join", ids, j)
             ends[rims[0]] = ("join", ids, i)
+    connect_cones(walls, ends, owner, probe)
     require(len(ends) == 2 * len(walls), "missing planar end or interrupted cylinder")
     return ends, caps
 
@@ -322,9 +440,24 @@ def extract(model):
             if len(chain) == 1
             else ("counterbore" if through and len(chain) == 2 else "stepped")
         )
+        details = {}
+        if any(walls[k].side for k in chain):
+            require(
+                len(chain) == 2 and first.side == side and not last.side,
+                "unsupported countersink chain",
+            )
+            kind = "countersink"
+            details = {
+                "angle_deg": first.angles[-1],
+                "patch_angles_deg": list(first.angles),
+                "outer_diameter_mm": 2 * first.radius,
+                "cone_depth_mm": stages[0]["depth"],
+                "pilot_diameter_mm": 2 * last.radius,
+            }
         result.append(
             dict(
                 type=kind,
+                **details,
                 x=x,
                 y=y,
                 z=z,

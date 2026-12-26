@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Inspect and verify split Z countersinks with through or flat-bottom pilots in v2. Check the included angle, mouth and pilot diameters, centers and axial depths. Reject ambiguous cone junctions and invalid patch angle evidence.
+- V2 report `warnings` can mix existing text strings with `unverified_dimension` objects for omitted countersink angles or mouth diameters. Consumers expecting `string[]` must handle both types. The input specification remains v2.
+- Compare v2 stage offsets at the inclusive decimal tolerance boundary consistently with hole matching.
+
 - Add optional v2 XY polygon and circle checks at both exterior caps, separate outline status and tolerance, equal-volume controls and a paired benchmark report.
 
 ## 0.2.0 · 2026-12-26

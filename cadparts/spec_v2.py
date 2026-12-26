@@ -41,7 +41,20 @@ def validate(spec):
     if not isinstance(spec["holes"], list) or len(spec["holes"]) > MAX_HOLES:
         raise ValueError("expected at most 500 holes")
     for h in spec["holes"]:
-        _keys(h, ("x", "y", "z", "opening", "through", "type", "stages"))
+        fields = ["x", "y", "z", "opening", "through", "type", "stages"]
+        sink = isinstance(h, dict) and h.get("type") == "countersink"
+        if sink:
+            dimensions = [k for k in ("outer_diameter_mm", "angle_deg") if k in h]
+            if not dimensions:
+                raise ValueError(
+                    "expected countersink mouth diameter or included angle"
+                )
+            for k in dimensions:
+                _number(h[k], k, positive=True)
+            if h.get("angle_deg", 0) >= 180:
+                raise ValueError("included angle must be below 180 degrees")
+            fields.extend(dimensions)
+        _keys(h, fields)
         for k in "xyz":
             _number(h[k], k)
         if h["opening"] not in ("+Z", "-Z") or type(h["through"]) is not bool:
@@ -50,11 +63,20 @@ def validate(spec):
         if not isinstance(stages, list) or not stages:
             raise ValueError("expected nonempty stages")
         for i, s in enumerate(stages):
-            _keys(s, ("diameter", "depth"))
+            _keys(s, ("depth",) if sink and not i else ("diameter", "depth"))
             for k in s:
                 _number(s[k], k, positive=True)
-            if i and stages[i - 1]["diameter"] == s["diameter"]:
+            if i and not sink and stages[i - 1]["diameter"] == s["diameter"]:
                 raise ValueError("combine equal adjacent diameters")
+        if sink:
+            if len(stages) != 2:
+                raise ValueError("expected a cone and one cylindrical pilot")
+            if (
+                "outer_diameter_mm" in h
+                and h["outer_diameter_mm"] <= stages[1]["diameter"]
+            ):
+                raise ValueError("mouth must be wider than pilot")
+            continue
         if len(stages) == 1:
             kind = "through" if h["through"] else "blind"
         elif len(stages) == 2 and h["through"]:
@@ -109,6 +131,13 @@ def associate(expected, actual, tol):
     return pairs, distances
 
 
+def _finite_patch_angle(value):
+    # Avoid coercing booleans, numeric strings or high-precision decimals to float.
+    if isinstance(value, Decimal):
+        return value.is_finite()
+    return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
 def compare(actual, spec):
 
     validate(spec)
@@ -117,12 +146,17 @@ def compare(actual, spec):
     pairs, distances = associate(expected, got, tol[TOLS[0]])
     issues = []
     matches = []
+    warnings = []
+    if tol[TOLS[0]] < JOIN:
+        warnings.append(
+            "position tolerance below topology join threshold; verify source precision"
+        )
 
     def check(kind, e, a, limit=None, diff=None, i=None, j=None, stage=None):
         if limit is not None:
             if diff is None:
                 diff = Decimal(str(a)) - Decimal(str(e))
-            failed = abs(diff) > Decimal(str(limit))
+            failed = abs(Decimal(str(diff))) > Decimal(str(limit))
         else:
             failed = a != e
         if failed:
@@ -203,6 +237,37 @@ def compare(actual, spec):
             j=j,
         )
         check("stage_count", len(e["stages"]), len(a["stages"]), 0, i=i, j=j)
+        if e["type"] == a["type"] == "countersink":
+            for k, t in (("angle_deg", TOLS[3]), ("outer_diameter_mm", TOLS[1])):
+                if k not in e:
+                    warnings.append(
+                        {
+                            "code": "unverified_dimension",
+                            "feature": "countersink",
+                            "expected_index": i,
+                            "measured_index": j,
+                            "field": k,
+                        }
+                    )
+                    continue
+                value = a[k]
+                if k == "angle_deg":
+                    angles = a.get("patch_angles_deg")
+                    if (
+                        not isinstance(angles, (list, tuple))
+                        or not angles
+                        or len(angles) != len(a["stages"][0]["faces"])
+                    ):
+                        raise Unsupported("incomplete countersink angle evidence")
+                    if not all(_finite_patch_angle(angle) for angle in angles):
+                        raise Unsupported("invalid countersink angle evidence")
+                    nominal = Decimal(str(e[k]))
+                    # Equal absolute deviations select the larger angle.
+                    value = max(
+                        angles,
+                        key=lambda angle: (abs(Decimal(str(angle)) - nominal), angle),
+                    )
+                check(k, e[k], value, tol[t], i=i, j=j, stage=0)
         for n, (s, r) in enumerate(zip(e["stages"], a["stages"])):
             if n:
                 offset = math.hypot(_delta(r["x"], e["x"]), _delta(r["y"], e["y"]))
@@ -217,7 +282,8 @@ def compare(actual, spec):
                     n,
                 )
             for k, t in zip(("diameter", "depth"), TOLS[1:3]):
-                check("stage_" + k, s[k], r[k], tol[t], i=i, j=j, stage=n)
+                if k in s:
+                    check("stage_" + k, s[k], r[k], tol[t], i=i, j=j, stage=n)
     outline_status = "not_verified"
     outline_check = None
     if "outline" in spec:
@@ -238,11 +304,7 @@ def compare(actual, spec):
         outline_check=outline_check,
         measured=actual,
         effective_tolerances=tol,
-        warnings=[
-            "position tolerance below topology join threshold; verify source precision"
-        ]
-        if tol[TOLS[0]] < JOIN
-        else [],
+        warnings=warnings,
         matches=matches,
         issues=issues,
     )

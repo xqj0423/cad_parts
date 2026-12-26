@@ -355,6 +355,11 @@ def explain(report):
     if "outline_status" in report:
         print("XY outline", report["outline_status"], file=sys.stderr)
     for warning in report.get("warnings", []):
+        if isinstance(warning, dict) and warning.get("code") == "unverified_dimension":
+            warning = (
+                f"countersink #{warning['measured_index']} "
+                f"{warning['field']} not verified (omitted from spec)"
+            )
         print("WARNING", warning, file=sys.stderr)
     for stem, r in report.get("results", {}).items():
         print(stem, file=sys.stderr, end=" ")
@@ -363,6 +368,7 @@ def explain(report):
         print(
             f"#{i} {h.get('type', 'through')} XY=({h['x']},{h['y']}) mm",
             h.get("opening", ""),
+            *([f"{h['angle_deg']:g} deg"] if "angle_deg" in h else []),
             [(s["diameter"], s["depth"]) for s in h["stages"]]
             if "stages" in h
             else h["diameter"],
