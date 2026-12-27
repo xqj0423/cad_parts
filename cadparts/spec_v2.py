@@ -77,6 +77,7 @@ def chamfer_angle_check(req, reason=None):
         tolerance_deg=req.get("angle_tolerance_deg"),
         measured_deg=None,
         deviation_deg=None,
+        comparison_guard_deg=None,
         method=None,
         reason=reason if required else "independent angle omitted from specification",
     )
@@ -172,23 +173,21 @@ def _compare_chamfer_angle(req, measurement, check):
         check["reason"] = "invalid independent angle evidence"
         return check, None
     measured = value.get("degrees")
-    budget = value.get("roundoff_deg")
-    if (type(measured) not in (float, int) or not 0 < measured < 90
-            or type(budget) not in (float, int) or not 0 <= budget <= 1e-10):
+    if type(measured) not in (float, int) or not 0 < measured < 90:
         check["reason"] = "invalid independent angle evidence"
         return check, None
     delta = Fraction(str(measured)) - Fraction(str(req["angle_deg"]))
     limit = Fraction(str(req["angle_tolerance_deg"]))
     excess = abs(delta) - limit
-    allowance = min(Fraction(str(budget)), limit / 100)
+    allowance = min(Fraction("1e-9"), limit / 100)
     failed = excess > allowance
     check.update(
         status="fail" if failed else "pass",
         measured_deg=measured,
         deviation_deg=float(delta),
-        method="acos_abs_dot_normalized_bevel_and_z_datum",
+        method="atan2_cross_norm_abs_dot_normalized_bevel_and_z_datum",
         reason="absolute angle deviation exceeds inclusive limit" if failed else None,
-        roundoff_budget_deg=float(allowance),
+        comparison_guard_deg=float(allowance),
         boundary_resolved=0 < excess <= allowance,
     )
     if not failed:

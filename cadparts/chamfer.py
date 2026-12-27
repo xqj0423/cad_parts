@@ -301,20 +301,13 @@ def measure_angle(evidence, dy, dz, requirement, *, tilt):
     projected = (0, y_sign * dz / projected_norm, datum[2] * dy / projected_norm)
     if math.dist(unit, projected) > tilt:
         return None, "bevel normal disagrees with the leg projection"
+    # The signed Z datum is a unit axis; the cross product has only X/Y components.
+    sine = math.hypot(unit[0], unit[1])
     cosine = abs(_dot(unit, datum))
-    if not 0 < cosine < 1:
+    angle = math.degrees(math.atan2(sine, cosine))
+    if not 0 < angle < 90:
         return None, "bevel normal cannot resolve an acute angle"
-    angle = math.degrees(math.acos(cosine))
-    # Convert a few ULPs of the normalized dot product to an angular
-    # read-back bound. Do not claim a boundary call from ill-conditioned
-    # near-axis evidence with a larger numerical interval.
-    spacing = 4 * math.ulp(cosine)
-    lower = math.degrees(math.acos(min(1, cosine + spacing)))
-    upper = math.degrees(math.acos(max(0, cosine - spacing)))
-    budget = max(angle - lower, upper - angle, math.ulp(angle))
-    if budget > 1e-10:
-        return None, "bevel normal cannot resolve the angle numerically"
-    return dict(degrees=angle, roundoff_deg=budget), None
+    return dict(degrees=angle), None
 
 
 def measure(solid, probe, requirement, *, join, tilt):

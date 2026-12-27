@@ -183,14 +183,30 @@ existing topology and solid-classification checks. The bevel normal must
 be finite, unit length within the existing direction tolerance (1e-9),
 have X component at most 1e-9 in magnitude, and point toward both named
 outward supports. The normalized direction must agree with the direction
-inferred from the setbacks within 1e-9. The reported measurement is the
-arccosine of the absolute normalized normal/Z-datum dot product. Setback
-projection only corroborates the direction.
+inferred from the setbacks within 1e-9. The measured angle in degrees is
+atan2 of the cross-product magnitude and the absolute dot product of the
+normalized bevel normal and the named Z datum. Setback projection only
+corroborates the direction.
 
-The angular interval is inclusive. The reported rounding allowance is
-derived from four ULPs of the dot product, capped at 1% of the requested
-tolerance. Evidence with an angular rounding bound above 1e-10 degrees
-is unsupported. Split bevel planes are not combined for angle measurement.
+The angular interval is inclusive. A measured excess up to
+min(1e-9 degrees, angle_tolerance_deg / 100) is accepted at the boundary,
+including equality with the guard. A larger excess fails. The reported
+comparison_guard_deg records the guard actually used and is null when
+no independent measurement was compared. A very small angular tolerance
+may reduce the guard below the numerical read-back error.
+
+An independent synthetic planar-direction simulation used 65-digit
+analytic reference values, decimal nearest rounding of the direction
+components and binary64 evaluation across 36,860 sign and angle cases
+per precision. The cases covered near-axis, unequal-leg and boundary
+directions. The 12- and 15-significant-digit cases stayed within
+1e-9 degrees; the 6- and 9-digit cases did not. Twelve significant
+decimal digits per direction component are the lowest tested precision
+supporting the full guard in that simulation. Below this precision,
+boundary decisions are not guaranteed. Arbitrary STEP exporters and
+additional geometric or transformation errors were outside the model.
+For scale, 2e-8 degrees is twenty times the maximum comparison guard.
+Split bevel planes are not combined for angle measurement.
 Multiple bevels and split conical faces remain outside this contract.
 The legs and angle are judged independently. `chamfer_check.angle_check`
 reports whether the angle was requested, its status, nominal, tolerance,

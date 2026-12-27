@@ -306,6 +306,7 @@ def test_independent_angle_report_and_cli(tmp_path, legs, rear, bottom):
     dy, dz = legs
     implicit = v.verify(path, drawing(dy, dz, rear=rear, bottom=bottom))
     assert implicit["chamfer_check"]["angle_check"]["status"] == "not_verified"
+    assert implicit["chamfer_check"]["angle_check"]["comparison_guard_deg"] is None
     expected = math.degrees(math.atan2(dz, dy))
     data = angle_drawing(expected, 0.01, dy=dy, dz=dz, rear=rear, bottom=bottom)
     spec = spec_path(path, data)
@@ -313,7 +314,8 @@ def test_independent_angle_report_and_cli(tmp_path, legs, rear, bottom):
     angle = report["chamfer_check"]["angle_check"]
     assert report["status"] == angle["status"] == "pass"
     assert angle["required"] and angle["measured_deg"] == pytest.approx(expected, abs=1e-12)
-    assert angle["method"] == "acos_abs_dot_normalized_bevel_and_z_datum"
+    assert angle["comparison_guard_deg"] == 1e-9
+    assert angle["method"] == "atan2_cross_norm_abs_dot_normalized_bevel_and_z_datum"
     result = subprocess.run(
         [sys.executable, "-m", "cadparts", "verify", str(path), "--spec", str(spec), "--explain"],
         capture_output=True, text=True, check=False,
@@ -408,3 +410,24 @@ def test_leg_failure_takes_priority_over_unverified_angle(tmp_path):
     assert result["status"] == "fail"
     assert result["chamfer_check"]["angle_check"]["status"] == "unsupported"
     assert [issue["kind"] for issue in result["issues"]] == ["d_y_mm"]
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+@pytest.mark.parametrize(
+    "tolerance,guard",
+    [("0.01", "1e-9"), ("1e-8", "1e-10"), ("1e-10", "1e-12")],
+)
+@pytest.mark.parametrize("scale,status", [("0.9", "pass"), ("1", "pass"), ("1.1", "fail")])
+def test_independent_angle_guard(side, tolerance, guard, scale, status):
+    from cadparts.spec_v2 import _compare_chamfer_angle, chamfer_angle_check
+
+    req = {"edge_start_mm": [0, 0, 20], "angle_deg": 45,
+           "angle_tolerance_deg": float(tolerance)}
+    delta = Decimal(tolerance) + Decimal(guard) * Decimal(scale)
+    measured = float(Decimal(45) + side * delta)
+    value = {"status": "measured", "angle": {"degrees": measured}}
+    check, issue = _compare_chamfer_angle(req, value, chamfer_angle_check(req))
+    assert check["comparison_guard_deg"] == float(guard)
+    assert check["status"] == status
+    assert check["boundary_resolved"] == (status == "pass")
+    assert bool(issue) == (status == "fail")
