@@ -1,8 +1,10 @@
 # Changes
 
-## Unreleased
+## 0.3.0 · 2026-12-27
 
-- Add optional directed exterior chamfer verification in v2, with ordered setbacks and a paired independent angle and angular tolerance. Report unsupported geometry and document the STEP readback guard.
+- Verify ordered setbacks and an independent exterior angle in v2. The nested `chamfer.angle_deg` and `chamfer.angle_tolerance_deg` fields are optional and must be supplied together. The scope is a single X-directed exterior chamfer on a one-shell planar extruded block with the specified Y and Z supports.
+- The independent blind run correctly classified all 24 specimens within scope, detecting 12 of 12 bad parts with zero false positives among 12 good parts. Six separate probes (two split planes, two multiple-chamfer parts and two split conical faces) all returned unsupported (exit 3).
+- The angle comparison accepts boundary excess through `min(1e-9°, angle_tolerance_deg / 100)` and reports the applied guard. In a synthetic direction quantization sweep at 6, 9, 12 and 15 significant digits, 12 was the lowest tested precision whose full sweep stayed within the 1e-9° guard. Very small tolerances can shrink the guard below readback error. The sweep models direction quantization and excludes exporter-specific geometry and transformation errors.
 
 - Inspect and verify split Z countersinks with through or flat-bottom pilots in v2. Check the included angle, mouth and pilot diameters, centers and axial depths. Reject ambiguous cone junctions and invalid patch angle evidence.
 - V2 report `warnings` can mix existing text strings with `unverified_dimension` objects for omitted countersink angles or mouth diameters. Consumers expecting `string[]` must handle both types. The input specification remains v2.

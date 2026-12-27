@@ -157,7 +157,7 @@ tolerance rectangle and angular interval have no common solution,
 the input is rejected with `inconsistent_chamfer_constraints` (exit 2).
 Attainable endpoints are inclusive.
 
-Stage one accepts and carries the paired fields without measuring an
+Historically, stage one carried the paired fields without measuring an
 independent angle. A required angle without independent evidence is
 `unsupported` (exit 3) and receives an `unverified_dimension` warning.
 A proved defect remains a failure. An omitted angle reports
@@ -177,7 +177,7 @@ comprised 40 CLI calls and four cases whose requirements could not be
 submitted. The figures are historical and do not establish new coverage.
 
 
-Stage two evaluates the independent angle on one unsplit planar bevel.
+Version 0.3.0 evaluates the independent angle on one unsplit planar bevel.
 The named edge, signed supports and exterior material must satisfy the
 existing topology and solid-classification checks. The bevel normal must
 be finite, unit length within the existing direction tolerance (1e-9),
