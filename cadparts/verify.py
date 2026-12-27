@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -59,6 +60,102 @@ def validate(spec):
                 (prev["diameter"] + hole["diameter"]) / 2, 2 * position
             ):
                 raise ValueError("overlapping holes or ambiguous position tolerance")
+
+
+def _step_statements(raw):
+    """Yield compact Part 21 statements with comments and quoted values elided.
+
+    Keep '#' references and typed entity names; a quoted label is never evidence.
+    Splitting the file on semicolons alone would accept tokens inside literals.
+    """
+    tokens = re.compile(rb"/\*|\*/|['\";]")
+    out = bytearray()
+    offset = 0
+    while True:
+        match = tokens.search(raw, offset)
+        if match is None:
+            if raw[offset:].strip() or out.strip():
+                raise Unsupported("incomplete STEP unit evidence")
+            break
+        out.extend(raw[offset:match.start()])
+        mark = match.group()
+        offset = match.end()
+        if mark == b";":
+            yield b"".join(out.split()).upper()
+            out.clear()
+        elif mark == b"/*":
+            end = raw.find(b"*/", offset)
+            if end < 0:
+                raise Unsupported("unterminated STEP comment")
+            out.extend(b" ")
+            offset = end + 2
+        elif mark == b"*/":
+            raise Unsupported("invalid STEP comment")
+        else:
+            # Part 21 doubles the quote character inside a quoted string.
+            while True:
+                end = raw.find(mark, offset)
+                if end < 0:
+                    raise Unsupported("unterminated STEP string")
+                offset = end + 1
+                if raw[offset:offset + 1] != mark:
+                    break
+                offset += 1
+            out.extend(b"''")
+
+
+def _require_chamfer_mm(path):
+    """Prove the declared units of shape contexts, not of arbitrary STEP entities.
+
+    Only the explicit chamfer route requires a native mm drawing frame. Handle
+    the ordinary Part 21 simple shape-representation / complex context form;
+    unit conversions, missing links and unfamiliar representations fail closed.
+    """
+    max_size = 64 * 1024 * 1024
+    with Path(path).open("rb") as stream:
+        raw = stream.read(max_size + 1)
+    if len(raw) > max_size:
+        raise Unsupported("STEP exceeds chamfer unit-inspection limit (64 MiB)")
+    used_contexts = set()
+    contexts = {}
+    units = {}
+    seen = set()
+    in_data = False
+    for stmt in _step_statements(raw):
+        if stmt == b"DATA" or stmt.startswith(b"DATA("):
+            in_data = True
+        elif stmt == b"ENDSEC":
+            in_data = False
+        elif in_data:
+            item = re.fullmatch(rb"#(\d+)=(.+)", stmt)
+            if item is None:
+                raise Unsupported("unsupported STEP DATA record for chamfer units")
+            key, rhs = item.groups()
+            if key in seen:
+                raise Unsupported("repeated STEP entity in chamfer unit context")
+            seen.add(key)
+            if b"SHAPE_REPRESENTATION(" in rhs:
+                link = re.fullmatch(rb"[A-Z0-9_]*SHAPE_REPRESENTATION\(.*,#(\d+)\)", rhs)
+                if link is None:
+                    raise Unsupported("complex or unbound STEP shape representation")
+                used_contexts.add(link.group(1))
+            if b"GEOMETRIC_REPRESENTATION_CONTEXT(" in rhs:
+                refs = re.findall(rb"GLOBAL_UNIT_ASSIGNED_CONTEXT\(\((#\d+(?:,#\d+)*)\)\)", rhs)
+                if b"GEOMETRIC_REPRESENTATION_CONTEXT(3)" in rhs and len(refs) == 1:
+                    contexts[key] = re.findall(rb"#(\d+)", refs[0])
+            if b"LENGTH_UNIT()" in rhs:
+                units[key] = (
+                    "mm" if b"SI_UNIT(.MILLI.,.METRE.)" in rhs
+                    and b"CONVERSION_BASED_UNIT(" not in rhs else "other_length"
+                )
+            elif b"PLANE_ANGLE_UNIT()" in rhs or b"SOLID_ANGLE_UNIT()" in rhs:
+                units[key] = "angle"
+    if not used_contexts:
+        raise Unsupported("no explicit STEP shape representation for chamfer units")
+    for key in used_contexts:
+        kinds = [units.get(ref) for ref in contexts.get(key, ())]
+        if kinds.count("mm") != 1 or any(k not in ("mm", "angle") for k in kinds):
+            raise Unsupported("chamfer requires an unambiguous millimetre STEP shape context")
 
 
 def _object(pairs):
@@ -281,17 +378,35 @@ def load_step(path):
 
 def verify(path, spec):
     validate(spec)
-    model = load_step(path)
-    if "version" in spec:
-        return spec_v2.compare(extract(model), spec)
+    requirement = spec.get("chamfer")
     try:
-        return compare(measure(model), spec)
+        model = load_step(path)
+        if "version" in spec:
+            if requirement is not None:
+                _require_chamfer_mm(path)
+                actual = extract(model, chamfer_requirement=requirement)
+            else:
+                actual = extract(model)
+            return spec_v2.compare(actual, spec)
+    except Unsupported as exc:
+        if requirement is None or "angle_deg" not in requirement:
+            raise
+        return dict(
+            status="unsupported", reason=str(exc), chamfer_status="unsupported",
+            chamfer_check=dict(angle_check=spec_v2.chamfer_angle_check(requirement, str(exc))),
+            warnings=[spec_v2.chamfer_angle_warning()],
+        )
+    try:
+        result = compare(measure(model), spec)
+        result["chamfer_status"] = "not_verified"
+        return result
     except AxisMismatch as exc:
         return dict(
             status="fail",
             reason=str(exc),
             issues=[dict(kind="axis_mismatch")],
             outline_status="not_verified",
+            chamfer_status="not_verified",
             effective_tolerances=effective_tolerances(spec),
         )
 
@@ -324,6 +439,7 @@ def check_file(step, spec):
             return dict(
                 status="pass",
                 outline_status="not_verified",
+                chamfer_status="not_verified",
                 measured=extract(load_step(step)),
             )
         data = read_spec(spec)
@@ -344,6 +460,17 @@ def check_file(step, spec):
         if data is not None and "outline" in data and report["status"] == "unsupported"
         else "not_verified",
     )
+    report.setdefault(
+        "chamfer_status",
+        "unsupported"
+        if data is not None and "chamfer" in data and report["status"] == "unsupported"
+        else "not_verified",
+    )
+    if (data is not None and "chamfer" in data and report["status"] == "unsupported"
+            and report.get("chamfer_check") is None):
+        report["chamfer_check"] = dict(
+            angle_check=spec_v2.chamfer_angle_check(data["chamfer"])
+        )
     return report
 
 
@@ -354,12 +481,28 @@ def explain(report):
     print(report["status"].upper(), report.get("reason", ""), file=sys.stderr)
     if "outline_status" in report:
         print("XY outline", report["outline_status"], file=sys.stderr)
+    if report.get("chamfer_status") not in (None, "not_verified"):
+        print("Directed chamfer", report["chamfer_status"], file=sys.stderr)
+        check = report.get("chamfer_check") or {}
+        angle = check.get("angle_check") or {}
+        if angle.get("required"):
+            delta = angle.get("deviation_deg")
+            detail = f"delta={delta:+g} deg" if delta is not None else angle.get("reason")
+            print(f"  angle_deg {angle['status']}: {detail}", file=sys.stderr)
+        deltas = check.get("deviation_mm") or {}
+        for key in ("d_y_mm", "d_z_mm"):
+            value = deltas.get(key)
+            if value is not None:
+                print(f"  {key} delta={value:+g} mm", file=sys.stderr)
     for warning in report.get("warnings", []):
         if isinstance(warning, dict) and warning.get("code") == "unverified_dimension":
-            warning = (
-                f"countersink #{warning['measured_index']} "
-                f"{warning['field']} not verified (omitted from spec)"
-            )
+            if warning["feature"] == "chamfer":
+                warning = f"chamfer {warning['field']} not verified"
+            else:
+                warning = (
+                    f"countersink #{warning['measured_index']} "
+                    f"{warning['field']} not verified (omitted from spec)"
+                )
         print("WARNING", warning, file=sys.stderr)
     for stem, r in report.get("results", {}).items():
         print(stem, file=sys.stderr, end=" ")
@@ -379,6 +522,14 @@ def explain(report):
             print(issue, file=sys.stderr)
             continue
         delta = issue["deviation"]
+        if issue["feature"] == "chamfer":
+            print(
+                "FAIL chamfer", issue["kind"],
+                f"expected={issue.get('expected')} actual={issue.get('actual')}",
+                f"limit={issue.get('tolerance')} ({issue['basis']})",
+                file=sys.stderr,
+            )
+            continue
         if issue["feature"] == "outline":
             if delta is None:
 
@@ -463,5 +614,11 @@ def run_batch(args):
                 else dict(status="error", reason="incomplete pair")
             )
     states = {r["status"] for r in results.values()}
-    status = next(s for s in ("error", "unsupported", "fail", "pass") if s in states)
+    explicit_angle = any(
+        ((r.get("chamfer_check") or {}).get("angle_check") or {}).get("required")
+        for r in results.values()
+    )
+    # Keep the historical batch contract for pre-angle drawings.
+    ordered = ("fail", "unsupported") if explicit_angle else ("unsupported", "fail")
+    status = next(s for s in ("error", *ordered, "pass") if s in states)
     return emit(dict(status=status, results=results), getattr(args, "explain", False))

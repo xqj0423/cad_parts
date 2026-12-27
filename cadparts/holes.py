@@ -372,7 +372,7 @@ def endpoints(planes, convex, walls, probe):
     return ends, caps
 
 
-def extract(model):
+def extract(model, *, chamfer_requirement=None):
     solids = model.solids()
     require(
         len(solids) == 1 and len(model.faces()) == len(solids[0].faces()),
@@ -389,6 +389,25 @@ def extract(model):
         require(
             classifier.State() == (TopAbs_IN if inside else TopAbs_OUT),
             f"{context}: uncertain material at {(x, y, z)}",
+        )
+
+    if chamfer_requirement is not None:
+        # Separate positive evidence for the narrow hole-free contract. Never
+        # teach the general bore/outline analyzer to ignore an inclined face.
+        from . import chamfer
+
+        measured = chamfer.measure(
+            solid, probe, chamfer_requirement, join=JOIN, tilt=TILT
+        )
+        return dict(
+            units="mm",
+            frame="part-xy",
+            solids=1,
+            valid=True,
+            volume_mm3=volume,
+            holes=[],
+            outline={"reason": "outline not evaluated by chamfer contract"},
+            chamfer=measured,
         )
 
     planes, convex, walls = collect(solid, probe)

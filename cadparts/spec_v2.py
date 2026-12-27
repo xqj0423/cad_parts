@@ -1,7 +1,9 @@
 """Strict drawing contract and one-to-one association, independent of STEP import."""
 
+import json
 import math
 from decimal import Decimal
+from fractions import Fraction
 
 from . import outline
 from .contract import MAX_HOLES, _delta, _keys, _number, effective_tolerances
@@ -15,9 +17,246 @@ TOLS = (
 )
 
 
+_LEGS = ("d_y_mm", "d_z_mm")
+_ANGLE_FIELDS = ("angle_deg", "angle_tolerance_deg")
+
+
+def _validate_chamfer(req, limit):
+    """The virtual edge is named in the original frame, not fitted to the model."""
+    fields = ("edge_start_mm", "edge_end_mm", "y_normal", "z_normal", *_LEGS)
+    if isinstance(req, dict) and any(field in req for field in _ANGLE_FIELDS):
+        fields += _ANGLE_FIELDS
+    _keys(req, fields)
+    for field in ("edge_start_mm", "edge_end_mm"):
+        pt = req[field]
+        if type(pt) is not list or len(pt) != 3:
+            raise ValueError(f"{field} must be a three-coordinate point in mm")
+        for value in pt:
+            _number(value, field)
+    a, b = req["edge_start_mm"], req["edge_end_mm"]
+    if not (a[0] < b[0] and a[1:] == b[1:]):
+        raise ValueError("chamfer edge must run from smaller to larger X at fixed Y/Z")
+    if req["y_normal"] not in ("+Y", "-Y") or req["z_normal"] not in ("+Z", "-Z"):
+        raise ValueError("chamfer must name one Y and one Z support with signed normals")
+    for k in _LEGS:
+        _number(req[k], k, positive=True)
+    if "angle_deg" in req:
+        nominal, tolerance = (req[field] for field in _ANGLE_FIELDS)
+        _number(nominal, "chamfer.angle_deg", positive=True)
+        if nominal >= 90:
+            raise ValueError("chamfer.angle_deg must be below 90 degrees")
+        if (type(tolerance) not in (int, float) or tolerance <= 0
+                or (type(tolerance) is float and not math.isfinite(tolerance))):
+            raise ValueError("invalid chamfer.angle_tolerance_deg")
+        _check_chamfer_feasibility(req, limit)
+
+
+def _check_chamfer_feasibility(req, limit):
+    y, z = (Fraction(str(req[field])) for field in _LEGS)
+    t = Fraction(str(limit))
+    nominal, tolerance = (Fraction(str(req[field])) for field in _ANGLE_FIELDS)
+    # When the lower leg bound is nonpositive, the extreme angle is an
+    # open endpoint. A positive nominal ensures the requested interval
+    # already intersects (0, 90), so only closed extremes can exclude it.
+    if z > t:
+        lower = Fraction(str(math.degrees(math.atan2(z - t, y + t))))
+        if nominal + tolerance < lower:
+            raise ValueError("inconsistent_chamfer_constraints")
+    if y > t:
+        upper = Fraction(str(math.degrees(math.atan2(z + t, y - t))))
+        if nominal - tolerance > upper:
+            raise ValueError("inconsistent_chamfer_constraints")
+
+
+def chamfer_angle_check(req, reason=None):
+    required = "angle_deg" in req
+    return dict(
+        required=required,
+        status="unsupported" if required else "not_verified",
+        nominal_deg=req.get("angle_deg"),
+        tolerance_deg=req.get("angle_tolerance_deg"),
+        measured_deg=None,
+        deviation_deg=None,
+        comparison_guard_deg=None,
+        method=None,
+        reason=reason if required else "independent angle omitted from specification",
+    )
+
+
+def chamfer_angle_warning(measured_index=None):
+    return dict(code="unverified_dimension", feature="chamfer",
+                expected_index=0, measured_index=measured_index, field="angle_deg")
+
+
+def _compare_chamfer(req, measured, limit):
+    """Return the local check and independent issues; never sort the two legs."""
+    if not isinstance(measured, dict) or not all(
+        k in measured for k in ("status", "evidence", *_LEGS)
+    ):
+        raise Unsupported("missing directed chamfer measurement")
+    state = measured["status"]
+    evidence = measured["evidence"]
+    if state not in ("measured", "missing") or not isinstance(evidence, dict) or not evidence:
+        raise Unsupported("invalid directed chamfer evidence")
+    try:
+        json.dumps(evidence, allow_nan=False)
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise Unsupported("non-JSON directed chamfer evidence") from exc
+
+    actual = {k: measured[k] for k in _LEGS}
+    deviation = dict.fromkeys(_LEGS)
+    budget_mm = dict.fromkeys(_LEGS, 0.0)
+    boundary = dict.fromkeys(_LEGS, False)
+    budget_basis = dict.fromkeys(_LEGS, "not measured")
+    issues = []
+
+    def issue(kind, expected, observed, delta, tolerance, basis):
+        return dict(
+            kind=kind,
+            feature="chamfer",
+            expected_index=0,
+            measured_index=0 if state == "measured" else None,
+            stage=None,
+            location=list(req["edge_start_mm"]),
+            expected=expected,
+            actual=observed,
+            deviation=delta,
+            tolerance=tolerance,
+            basis=basis,
+        )
+
+    if state == "missing":
+        if any(actual[k] is not None for k in _LEGS):
+            raise Unsupported("missing chamfer cannot have measured legs")
+        issues.append(issue("chamfer_presence", "present", "missing", None, None,
+                            "specified edge has no matching exterior chamfer"))
+    else:
+        limit_q = Fraction(str(limit))
+        for k in _LEGS:
+            try:
+                _number(actual[k], k, positive=True)
+            except ValueError as exc:
+                raise Unsupported(f"invalid measured chamfer {k}") from exc
+            # Keep raw signed deviations. Only resolve a positive excess that
+            # cannot be distinguished from equality under the local read-back rule.
+            delta = Fraction(str(actual[k])) - Fraction(str(req[k]))
+            deviation[k] = float(delta)
+            budget_mm[k], budget_basis[k] = _leg_readback_budget(k, actual[k], evidence, limit_q)
+            excess = abs(delta) - limit_q
+            boundary[k] = 0 < excess <= Fraction(str(budget_mm[k]))
+            if excess > 0 and not boundary[k]:
+                issues.append(issue(k, req[k], actual[k], deviation[k], limit,
+                                    "absolute drawing-leg deviation exceeds inclusive limit"))
+    result = dict(
+        status="fail" if issues else "pass",
+        expected=req,
+        actual={"status": state, **actual},
+        deviation_mm=deviation,
+        tolerance_mm=limit,
+        roundoff_budget_mm=budget_mm,
+        boundary_resolved=boundary,
+        roundoff_basis=budget_basis,
+        evidence=evidence,
+    )
+    return result, issues
+
+
+def _compare_chamfer_angle(req, measurement, check):
+    if measurement["status"] == "missing":
+        check["reason"] = "specified chamfer is absent"
+        return check, None
+    value = measurement.get("angle")
+    if value is None:
+        check["reason"] = measurement.get("angle_reason") or check["reason"]
+        return check, None
+    if not isinstance(value, dict):
+        check["reason"] = "invalid independent angle evidence"
+        return check, None
+    measured = value.get("degrees")
+    if type(measured) not in (float, int) or not 0 < measured < 90:
+        check["reason"] = "invalid independent angle evidence"
+        return check, None
+    delta = Fraction(str(measured)) - Fraction(str(req["angle_deg"]))
+    limit = Fraction(str(req["angle_tolerance_deg"]))
+    excess = abs(delta) - limit
+    allowance = min(Fraction("1e-9"), limit / 100)
+    failed = excess > allowance
+    check.update(
+        status="fail" if failed else "pass",
+        measured_deg=measured,
+        deviation_deg=float(delta),
+        method="atan2_cross_norm_abs_dot_normalized_bevel_and_z_datum",
+        reason="absolute angle deviation exceeds inclusive limit" if failed else None,
+        comparison_guard_deg=float(allowance),
+        boundary_resolved=0 < excess <= allowance,
+    )
+    if not failed:
+        return check, None
+    return check, dict(
+        kind="angle_deg", feature="chamfer", expected_index=0, measured_index=0,
+        stage=None, location=list(req["edge_start_mm"]), expected=req["angle_deg"],
+        actual=measured, deviation=float(delta), tolerance=req["angle_tolerance_deg"],
+        basis=check["reason"],
+    )
+
+
+def _leg_readback_budget(leg, measured_leg, evidence, limit_q):
+    """Check the producer's per-leg budget against its physical witnesses."""
+    if "leg_roundoff_mm" not in evidence:
+        return 0.0, "no read-back budget; strict decimal comparison"
+    bounds = evidence["leg_roundoff_mm"]
+    if not isinstance(bounds, dict) or set(bounds) != set(_LEGS):
+        raise Unsupported("invalid directed chamfer leg_roundoff_mm fields")
+
+    axis, ridge = (1, "on_z_support") if leg == "d_y_mm" else (2, "on_y_support")
+
+    def coord(field):
+        edge = evidence.get(field)
+        if not isinstance(edge, (list, tuple)) or len(edge) != 2 or any(
+            not isinstance(pt, (list, tuple)) or len(pt) != 3 for pt in edge
+        ):
+            raise Unsupported(f"invalid {leg} read-back witness: {field}")
+        a, b = (_number(pt[axis], field) for pt in edge)
+        if a != b:
+            raise Unsupported(f"inconsistent {leg} read-back endpoints: {field}")
+        return a
+
+    try:
+        support, meet = coord("virtual_edge"), coord(ridge)
+        supplied = _number(bounds[leg], f"leg_roundoff_mm.{leg}")
+    except ValueError as exc:
+        raise Unsupported(f"non-numeric {leg} read-back evidence") from exc
+    if measured_leg != abs(_delta(support, meet)):
+        raise Unsupported(f"{leg} does not match its physical coordinate difference")
+
+    # Local floating read-back policy, not an OCCT error theorem or a drawing
+    # allowance. Large coordinate scales disable it; never clip them to 1e-10.
+    raw = 64 * (math.ulp(support) + math.ulp(meet))
+    if supplied != (raw if raw <= 1e-10 else 0.0):
+        raise Unsupported(f"inconsistent {leg} leg_roundoff_mm")
+    if raw > 1e-10:
+        return 0.0, "uncapped read-back budget exceeds 1e-10 mm; strict comparison"
+
+    relative_cap = limit_q / 1_000_000
+    if Fraction(str(supplied)) <= relative_cap:
+        return supplied, "validated support/ridge ULP budget"
+    # Use the same decimalized float in the comparison and JSON report, always
+    # on or below the exact relative ceiling, even if float(cap) rounds upward.
+    applied = float(relative_cap)
+    if Fraction(str(applied)) > relative_cap:
+        applied = math.nextafter(applied, 0.0)
+    return applied, "validated budget capped at one millionth of drawing tolerance"
+
+
 def validate(spec):
 
     fields = ["version", "frame", "units", "holes", *TOLS]
+    if "chamfer" in spec:
+        fields.extend(("chamfer", "chamfer_tolerance_mm"))
+        limit = _number(spec.get("chamfer_tolerance_mm"), "chamfer_tolerance_mm", positive=True)
+        _validate_chamfer(spec["chamfer"], limit)
+        if spec.get("holes") != [] or "outline" in spec:
+            raise ValueError("directed chamfer requires holes: [] and no outline")
     if "outline" in spec:
         fields.extend(["outline", "outline_tolerance_mm"])
         outline.validate(spec["outline"])
@@ -284,6 +523,32 @@ def compare(actual, spec):
             for k, t in zip(("diameter", "depth"), TOLS[1:3]):
                 if k in s:
                     check("stage_" + k, s[k], r[k], tol[t], i=i, j=j, stage=n)
+    chamfer_status = "not_verified"
+    chamfer_check = None
+    angle_check = None
+    if "chamfer" in spec:
+        chamfer_check, chamfer_issues = _compare_chamfer(
+            spec["chamfer"], actual.get("chamfer"), tol["chamfer_tolerance_mm"]
+        )
+        chamfer_status = chamfer_check["status"]
+        issues.extend(chamfer_issues)
+        angle_check = chamfer_angle_check(
+            spec["chamfer"], "independent chamfer angle measurement unavailable"
+        )
+        if angle_check["required"]:
+            measurement = actual["chamfer"]
+            angle_check, angle_issue = _compare_chamfer_angle(
+                spec["chamfer"], measurement, angle_check
+            )
+            if angle_issue:
+                issues.append(angle_issue)
+                chamfer_status = "fail"
+            if angle_check["status"] == "unsupported":
+                measured_index = 0 if measurement["status"] == "measured" else None
+                warnings.append(chamfer_angle_warning(measured_index))
+                if chamfer_status == "pass":
+                    chamfer_status = "unsupported"
+        chamfer_check["angle_check"] = angle_check
     outline_status = "not_verified"
     outline_check = None
     if "outline" in spec:
@@ -299,8 +564,10 @@ def compare(actual, spec):
         else:
             outline_status = "pass"
     return dict(
-        status="fail" if issues else "pass",
+        status="fail" if issues else "unsupported" if chamfer_status == "unsupported" else "pass",
         outline_status=outline_status,
+        chamfer_status=chamfer_status,
+        chamfer_check=chamfer_check,
         outline_check=outline_check,
         measured=actual,
         effective_tolerances=tol,
